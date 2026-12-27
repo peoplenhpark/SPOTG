@@ -2,7 +2,7 @@
 const assets = ["./index.html","./manifest.webmanifest","./icons/car-180.png","./icons/car-192.png","./icons/car-512.png","./icons/car-maskable.png"];
 const root = self.registration.scope;
 const prefix = 'spotg-shell:' + root + ':';
-const version = prefix + 'e6f9dd7461c93557';
+const version = prefix + '61e51f0b4b9fd145';
 const paths = new Set(assets.map(path => new URL(path, root).href));
 const entry = new URL('./index.html', root).href;
 

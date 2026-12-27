@@ -21,31 +21,52 @@ for (const line of read('guide.txt').trim().split('\n')) {
     continue;
   }
   const parts = line.split('|');
-  const [time, cat, title, path, detail, aliases, manual] = parts;
+  const [time, cat, title, path, detail, aliases, manual, extra] = parts;
   const sec = seconds(time);
-  assert(parts.length >= 6 && parts.length <= 7 && categories[cat] && title && detail && path, line);
+  assert((parts.length===7 || parts.length===8) && categories[cat] && title && detail && path && manual, line);
   assert(sec > (rows.at(-1)?.sec ?? -1) && sec < 3317, line);
   const ch = chapters.at(-1);
   if (rows.at(-1)?.ch !== ch.id) assert.equal(time, ch.start);
-  if (manual) assert.match(manual, /^\d+(_\d+)*$/);
-  rows.push({time,sec,cat,title,path,detail,aliases,manual,ch:ch.id});
+  if (parts.length===8) assert.match(extra, /^[^:]+:[^:]+$/);
+  rows.push({time,sec,cat,title,path,detail,aliases,manual,extra,ch:ch.id});
 }
 assert.equal(chapters.length, 23);
 assert.equal(new Set(rows.map(r=>r.ch)).size, chapters.length);
 const template = read('template.html').replace('/* STYLES */',()=>read('style.css'))
-  .replace('/* APP */',()=>read('app.js')).replace('/* OFFLINE */',()=>read('offline.js'));
+  .replace('/* APP */',()=>read('app.js')).replace('/* OFFLINE */',()=>read('offline.js'))
+  .replace('/* MANUALS */',()=>read('manuals.js'));
 const esc = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icon = id => '<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const blank = 'target="_blank" rel="noopener noreferrer"';
 const video = 'https://www.youtube.com/watch?v=UCBLeKH_OnA';
-const manualBase = 'https://ownersmanual.kia.com/full_webhelp/NQ5KH/2025/ko_KR/topics/chapter';
-function rowHTML({sec,cat,title,detail,time,path,manual,ch}) {
+const kia = 'https://ownersmanual.kia.com';
+function manualLink(key, title, extraLabel) {
+  const [page, hash] = key.split('#');
+  let href, label;
+  if (key==='coasting') {
+    href = kia+'/full_webhelp/NQ5KH/2023/ko_KR/topics/t00101.html';
+    label = '2023년형 설명서';
+  } else if (key==='watch') {
+    href = 'https://support.apple.com/ko-kr/118271';
+    label = 'Apple 지원';
+  } else {
+    const vehicle = /^\d+(?:_\d+){1,2}(?:#[a-zA-Z0-9_]+)?$/.test(key);
+    assert(vehicle || /^[A-Z][a-zA-Z_]+(?:#dd?2e\d+)?$/.test(key), '설명서 경로 확인: '+key);
+    const base = vehicle ? '/full_webhelp/NQ5KH/2026/ko_KR/topics/chapter' : '/ivi/ccNC/AVNT/KOR/Korean/';
+    href = kia + base + page + '.html' + (hash ? '#'+hash : '');
+    label = vehicle ? '차량 설명서' : page==='Video' ? '영상 설명서' : 'ccNC 설명서';
+  }
+  const text = extraLabel ? '관련 설명서 · '+extraLabel : label;
+  return '<a class="'+(extraLabel?'related':'manual')+'" '+blank+' href="'+esc(href)+'" aria-label="'+esc(title+' · '+text)+'">'+esc(text)+icon('arrow')+'</a>';
+}
+function rowHTML({sec,cat,title,detail,time,path,manual,extra,ch}) {
+  const [extraLabel,extraKey] = extra ? extra.split(':') : [];
   return `
 <tr data-time="${sec}" data-category="${cat}" data-chapter="${ch}">
   <td class="what"><small>${esc(chapters[ch].title)}</small><strong>${esc(title)}</strong></td>
   <td class="how">${esc(path)}</td>
-  <td class="why">${esc(detail)}${manual ? ' <a class="manual" '+blank+' href="'+manualBase+manual+'.html">설명서'+icon('arrow')+'</a>' : ''}</td>
-  <td class="watch"><a ${blank} class="seek" href="${video}&amp;t=${sec}s" aria-label="${esc(title)} ${time}부터 재생">${icon('play')}${time}<span aria-hidden="true">영상 보기</span></a></td>
+  <td class="why">${esc(detail)}${extraKey ? ' '+manualLink(extraKey,title,extraLabel) : ''}</td>
+  <td class="watch"><a ${blank} class="seek" href="${video}&amp;t=${sec}s" aria-label="${esc(title)} ${time}부터 재생">${icon('play')}${time}<span aria-hidden="true">영상 보기</span></a>${manualLink(manual,title)}</td>
   <td class="star"><button class="save" aria-label="${esc(title)} 즐겨찾기" aria-pressed="false">${icon('bookmark')}</button></td>
 </tr>`;
 }

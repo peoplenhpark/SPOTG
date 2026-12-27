@@ -79,9 +79,9 @@ if (web) {
   window.addEventListener('online', () => { updateInstall(); if (!shellReady) prepareShell(); });
   window.addEventListener('offline', updateInstall);
   document.addEventListener('click', event => {
-    if (!navigator.onLine && event.target.closest('a[href^="https://"]')) {
+    if (!event.defaultPrevented && !navigator.onLine && event.target.closest('a[href^="https://"]')) {
       event.preventDefault();
-      notice('영상과 기아 웹 설명서는 인터넷 연결이 필요합니다.');
+      notice('이 외부 링크는 인터넷 연결이 필요합니다.');
     }
   });
   updateInstall();
@@ -90,7 +90,7 @@ if (web) {
 
 // Save a single authenticated bundle and a non-exportable CryptoKey atomically.
 // The app stores no plaintext document or URL in IndexedDB.
-function libraryStore(action, value) {
+function libraryStore(action, value, slot = 'docs') {
   return new Promise((resolve,reject) => {
     const request = indexedDB.open('spotg-library-v1', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('offline');
@@ -100,8 +100,8 @@ function libraryStore(action, value) {
       try {
         const tx = db.transaction('offline', action === 'read' ? 'readonly' : 'readwrite');
         const store = tx.objectStore('offline');
-        const op = action === 'read' ? store.get('docs') :
-          action === 'save' ? store.put(value, 'docs') : store.delete('docs');
+        const op = action === 'read' ? store.get(slot) :
+          action === 'save' ? store.put(value, slot) : store.delete(slot);
         tx.oncomplete = () => resolve(op.result);
         tx.onabort = () => reject(tx.error);
       } catch (err) { reject(err); }

@@ -70,9 +70,10 @@ td{border-top:1px solid #e3eaea;line-height:1.65;font-size:15px}
 .what small{display:block;color:var(--teal);font-weight:650;font-size:12px;margin-bottom:5px}
 .how{color:#435d63;font-size:14px;line-height:1.65}
 .why{color:#30474d}
-.manual{display:inline-flex;align-items:center;white-space:nowrap;gap:1px;color:var(--teal);font-size:13px;font-weight:650}
-.manual svg{width:14px;height:14px}
-.watch .manual{display:none}
+.manual,.related{display:inline-flex;align-items:center;justify-content:center;gap:3px;color:var(--teal);font-size:13px;font-weight:650;min-height:40px}
+.manual{width:100%;margin-top:3px}
+.related{display:flex;width:fit-content;font-weight:600}
+.manual svg,.related svg{width:15px;height:15px}
 .watch{text-align:center;padding-inline:3px}
 .seek{display:inline-flex;justify-content:center;align-items:center;gap:4px;background:var(--mint);color:#006157;border-radius:11px;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.005em;font-weight:750;min-height:44px;min-width:94px}
 .seek svg{width:16px;height:16px}
@@ -155,9 +156,10 @@ body:has(dialog[open]){overflow:hidden}
   .how,.why{grid-column:1/-1}
   .how{font-size:14px;color:#146962;font-weight:600;margin:10px 0 5px;line-height:1.55}
   .why{font-size:16px;line-height:1.65;color:#33494d}
-  .manual{display:none}
-  .watch{grid-column:1/-1;padding:10px 0 0;margin-top:14px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e9eeee;gap:5px}
-  .watch .manual{display:inline-flex;font-size:14px;min-height:44px;padding:0 12px}
+  .watch{grid-column:1/-1;padding:10px 0 0;margin-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #e9eeee;gap:5px}
+  .watch .manual{width:auto;margin:0;font-size:14px;min-height:46px;padding:0 10px;box-shadow:inset 0 0 0 1px #bddad5;border-radius:11px}
+  .related{min-height:44px;font-size:14px}
+  .why:has(.related)+.watch{margin-top:3px}
   .seek{font-size:15px;min-height:46px;min-width:0;padding:0 15px;gap:5px}
   .seek span{display:inline;font-size:14px;letter-spacing:-.03em}
   #topButton{bottom:calc(79px + var(--safe));right:15px}
@@ -170,7 +172,25 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:365px){#quick{gap:5px}#quick button{padding-inline:10px}.headline h1{font-size:22px}#hint{font-size:11px}tbody tr{padding-inline:13px}.filters select{font-size:14px}.resources .file{gap:7px;padding-inline:10px}}
 @media(max-width:365px){#hint{display:none}}
+@media(max-width:365px){.watch .manual{font-size:13px;padding:0 6px}.watch .seek{padding:0 9px;font-size:14px}.watch .seek span{font-size:13px}}
 @media(max-height:520px){.controls{position:static}}
+#bookInfo{margin-bottom:12px}
+#bookProgress{display:block;width:100%;height:7px;accent-color:var(--teal);margin-bottom:14px}
+#bookState{font-weight:650;color:var(--teal)}
+#preferLabel{display:flex;align-items:center;gap:8px;font-size:14px;min-height:48px}
+#preferBooks{height:18px;width:18px;accent-color:var(--teal)}
+#closeReader{width:44px;height:44px}
+#reader{max-width:min(100vw,760px)}
+#reader .toolbar{border-bottom:1px solid var(--line)}
+#bookContent{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 20px 25px}
+#bookContent h3{font-size:18px;margin:20px 0 8px;color:var(--teal);scroll-margin-top:16px}
+#bookContent p{white-space:pre-line;margin:10px 0;line-height:1.8}
+#bookContent h3:last-of-type{scroll-margin-bottom:16px}
+#bookContent:has(.current){padding-bottom:45vh}
+#bookContent .current{background:var(--mint);border-radius:8px;padding:9px}
+.readerFooter{padding:6px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;font-size:13px;color:var(--dim);flex-wrap:wrap}
+.readerFooter span{flex:1}
+.readerFooter a{min-height:44px;display:inline-flex;align-items:center;font-size:14px;font-weight:700;color:var(--teal)}
 .divider th{padding:0;width:auto;text-align:left;background:#e2efec;border-top:1px solid #c8dfd9}
 .divider button{display:flex;align-items:center;width:100%;min-height:54px;gap:10px;padding:8px 20px;color:var(--pine);font-weight:750;font-size:17px}
 .divider .number{font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums;background:var(--pine);color:var(--lime);padding:3px 8px;border-radius:8px}

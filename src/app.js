@@ -19,8 +19,6 @@ for(const group of groups) {
 }
 const entries = Array.from($('catalogTable').querySelectorAll('tr[data-time]'), (el,i)=>{
   const { time, category, chapter } = el.dataset;
-  const linked = el.querySelector('.manual');
-  if(linked) el.querySelector('.watch').append(linked.cloneNode(true));
   const words = [el.textContent, guide.aliases[i], guide.categories[category]];
   return { el, time, category, chapter, text: normalize(words.join(' ')), button: el.querySelector('.save') };
 });

@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#113c3c">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://ownersmanual.kia.com; worker-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <!-- WEB HEAD -->
   <title>SPOTG · 더 뉴 스포티지 %%EDITION%%</title>
   <style>/* STYLES */</style>
-  <noscript><style>nav,.controls,#quick,.star,#hint,th:last-child{display:none!important}.why .manual{display:inline-flex}</style></noscript>
+  <noscript><style>nav,.controls,#quick,.star,#hint,thead th:last-child{display:none!important}</style></noscript>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -63,7 +63,7 @@
     <div class="summary"><h2 id="result" aria-live="polite">기능별 목록</h2><button id="reset" hidden>필터 초기화</button><span id="hint">시간을 누르면 해당 장면이 열립니다</span></div>
     <div class="sheet">
       <table id="catalogTable" aria-label="분류별 차량 기능과 사용법">
-        <thead><tr><th scope="col">항목</th><th scope="col">버튼 위치 · 메뉴</th><th scope="col">사용 방법과 확인 사항</th><th scope="col">영상 재생</th><th scope="col"><svg class="ico" role="img" aria-label="즐겨찾기"><use href="#bookmark"/></svg></th></tr></thead>
+        <thead><tr><th scope="col">항목</th><th scope="col">버튼 위치 · 메뉴</th><th scope="col">사용 방법과 확인 사항</th><th scope="col">영상 · 설명서</th><th scope="col"><svg class="ico" role="img" aria-label="즐겨찾기"><use href="#bookmark"/></svg></th></tr></thead>
 <!-- ROWS -->
       </table>
     </div>
@@ -72,6 +72,20 @@
   </section>
   <section id="references" hidden aria-labelledby="refTitle">
     <div class="headline"><div><h1 id="refTitle">참고자료</h1><p id="guideStatus" role="status">차량 서류와 기능별 설명서</p></div></div>
+    <section id="books" hidden aria-labelledby="bookTitle">
+      <div class="sectionTitle"><h2 id="bookTitle">사용설명서</h2><span id="bookState"></span></div>
+      <div class="resources">
+        <div class="file"><svg class="ico"><use href="#doc"/></svg><span>스포티지 HEV 2026<small>공식 PDF · 421쪽 · 6.4 MB</small></span><a id="openPDF" href="https://ownersmanual.kia.com/full_pdf/NQ5KH/2026/ko_KR" target="_blank" rel="noopener noreferrer">PDF 열기</a></div>
+      </div>
+      <p class="privacy" id="bookInfo" role="status"></p>
+      <progress hidden id="bookProgress" aria-label="설명서 저장 진행률"></progress>
+      <div class="docActions">
+        <button id="storeBooks" type="button" class="primary">설명서 오프라인 저장</button>
+        <a id="exportPDF" class="subtle" download="2026 스포티지 하이브리드 사용설명서.pdf" hidden>PDF 파일 저장</a>
+        <button id="forgetBooks" type="button" class="subtle" hidden>저장본 삭제</button>
+      </div>
+      <label id="preferLabel" hidden><input type="checkbox" id="preferBooks">연결 중에도 항목별 저장본 먼저 보기</label>
+    </section>
     <section id="personal" hidden><div class="sectionTitle"><h2>내 차량 서류 <b id="fileCount"></b></h2><span id="fileStatus">개인용 · 로컬 보관</span></div>
       <div id="fileList" class="resources"></div>
       <p class="privacy" id="privacy">개인용 HTML에는 서류 원본이 포함되어 있습니다. 파일을 공유하면 서류도 함께 전달됩니다. 암호가 설정된 PDF는 열 때 기존 암호가 필요합니다.</p>
@@ -92,15 +106,20 @@
     <div class="sectionTitle"><h2>영상과 사용 설명서</h2><span>인터넷 필요</span></div>
     <div class="resources" id="sources">
       <a href="https://www.youtube.com/watch?v=UCBLeKH_OnA" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#play"/></svg><span>스포티지 페이스리프트 버튼과 사용 팁<small>블라인드_Car Story · 2025.01.22 · 55:17</small></span><svg class="ico"><use href="#arrow"/></svg></a>
-      <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2025/ko_KR/topics/chapter4.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 편의 장치<small>스포티지 HEV 2025 · 스마트키, 도어, 미러, 조명</small></span><svg class="ico"><use href="#arrow"/></svg></a>
-      <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2025/ko_KR/topics/chapter5.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 시동 및 주행<small>스포티지 HEV 2025 · 변속, 패들, 제동 장치</small></span><svg class="ico"><use href="#arrow"/></svg></a>
-      <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2025/ko_KR/topics/chapter6.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 운전자 보조 시스템<small>스포티지 HEV 2025 · 크루즈, 차로 유지, 주차</small></span><svg class="ico"><use href="#arrow"/></svg></a>
-      <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2025/ko_KR/topics/chapter7_3_3.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 12V 배터리 방전<small>스포티지 HEV 2025 · 리셋 버튼과 충전 절차</small></span><svg class="ico"><use href="#arrow"/></svg></a>
-      <a href="https://ownersmanual.kia.com/full_pdf/NQ5KH/2026/ko_KR" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#doc"/></svg><span>기아 사용 설명서 · 2026년형 전체 PDF<small>스포티지 HEV · 연식과 선택 사양 확인</small></span><svg class="ico"><use href="#arrow"/></svg></a>
+      <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2026/ko_KR/topics/chapter4.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 편의 장치<small>스포티지 HEV 2026 · 스마트키, 도어, 미러, 조명</small></span><svg class="ico"><use href="#arrow"/></svg></a>
+      <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2026/ko_KR/topics/chapter5.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 시동 및 주행<small>스포티지 HEV 2026 · 변속, 패들, 제동 장치</small></span><svg class="ico"><use href="#arrow"/></svg></a>
+      <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2026/ko_KR/topics/chapter6.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 운전자 보조 시스템<small>스포티지 HEV 2026 · 크루즈, 차로 유지, 주차</small></span><svg class="ico"><use href="#arrow"/></svg></a>
+      <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2026/ko_KR/topics/chapter7_3_3.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 12V 배터리 방전<small>스포티지 HEV 2026 · 리셋 버튼과 충전 절차</small></span><svg class="ico"><use href="#arrow"/></svg></a>
+      <a href="https://ownersmanual.kia.com/ivi/ccNC/AVNT/KOR/Korean/index.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 ccNC 웹 매뉴얼<small>내비게이션, 미디어, 차량 및 화면 설정</small></span><svg class="ico"><use href="#arrow"/></svg></a>
     </div>
-    <p class="note">영상의 챕터, 한국어 스크립트 및 주요 시연 화면을 기준으로 시작점을 정리했습니다. 일부 링크는 설명 직전부터 재생됩니다. ‘설명서’는 2025년형 기아 자료를 연결합니다. 차량을 조작할 때는 해당 연식과 사양의 설명서를 우선하세요.</p>
+    <p class="note">차량 설명서는 2026년형 스포티지 HEV, ccNC 설명서는 기아 인포테인먼트 기준입니다. ‘관성 주행 안내 시점’은 2023년형 자료를 참고용으로 연결했습니다. 실제 차량의 연식과 사양에 맞는 설명서를 우선하세요. 일부 영상은 설명 시작 직전부터 재생됩니다.</p>
   </section>
 </main>
+<dialog id="reader" aria-labelledby="readerTitle">
+  <div class="toolbar"><h2 id="readerTitle"></h2><button id="closeReader" type="button" aria-label="설명서 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
+  <div id="bookContent" tabindex="0"></div>
+  <div class="readerFooter"><span id="readerSource"></span><a id="readerPDF" target="_blank" rel="noopener noreferrer">PDF 열기</a><a id="readerWeb" rel="noopener noreferrer" target="_blank">원문 보기</a></div>
+</dialog>
 <dialog id="setup" aria-labelledby="setupTitle">
   <div class="toolbar"><h2 id="setupTitle">SPOTG 앱 설치</h2><button id="closeSetup" aria-label="설정 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
   <div class="setupBody">
@@ -112,7 +131,7 @@
     <p id="setupStatus" role="status"></p>
     <p>차량 서류는 설치한 앱의 참고자료에서 한 번 저장하세요. 서류가 보이지 않으면 서류용 링크를 붙여넣어 연결할 수 있습니다.</p>
     <button type="button" class="seek" id="manageDocs">참고자료로 이동</button>
-    <p class="fine">유튜브 영상과 기아 웹 설명서는 인터넷 연결이 필요합니다.</p>
+    <p class="fine">참고자료에서 사용설명서 PDF와 항목별 본문도 저장할 수 있습니다. 영상과 외부 웹사이트는 인터넷이 필요합니다.</p>
   </div>
 </dialog>
 <button id="topButton" aria-label="맨 위로" hidden><svg class="ico"><use href="#up"/></svg></button>
@@ -127,6 +146,7 @@
 const guide = /* DATA */;
 /* APP */
 /* OFFLINE */
+/* MANUALS */
 changeTab();
 </script>
 </body>
