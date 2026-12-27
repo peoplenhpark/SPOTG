@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#113c3c">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://ownersmanual.kia.com; worker-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src 'self' https://ownersmanual.kia.com; worker-src 'self'; font-src 'self' blob: data:; manifest-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <!-- WEB HEAD -->
   <title>SPOTG · 더 뉴 스포티지 %%EDITION%%</title>
   <style>/* STYLES */</style>
@@ -37,6 +37,7 @@
       <a href="#guide" data-tab="guide" aria-current="page"><svg class="ico"><use href="#find"/></svg>기능 찾기</a>
       <a href="#saved" data-tab="saved"><svg class="ico"><use href="#bookmark"/></svg>즐겨찾기<span id="nSaved"></span></a>
       <a href="#refs" data-tab="refs"><svg class="ico"><use href="#folder"/></svg>참고자료</a>
+      <button id="topButton" aria-label="맨 위로" hidden><svg class="ico"><use href="#up"/></svg><span>맨 위로</span></button>
     </nav>
     <span id="model" class="model">SPORTAGE <b>HEV</b></span>
     <button id="appMenu" type="button" hidden aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#install"/></svg><span>앱 설치</span></button>
@@ -60,7 +61,7 @@
       </div>
     </div>
     <div id="quick" aria-label="바로 찾기"><span>바로 찾기</span><button>방전</button><button>김서림</button><button>세차</button><button>디지털 키</button></div>
-    <div class="summary"><h2 id="result" aria-live="polite">기능별 목록</h2><button id="reset" hidden>필터 초기화</button><span id="hint">시간을 누르면 해당 장면이 열립니다</span></div>
+    <div class="summary"><h2 id="result" aria-live="polite">기능별 목록</h2><button id="reset" hidden>필터 초기화</button><span id="hint">시간을 누르면 해당 장면이 열립니다</span><button type="button" id="toggleGroups" hidden aria-controls="catalogTable">모두 펼치기</button></div>
     <div class="sheet">
       <table id="catalogTable" aria-label="분류별 차량 기능과 사용법">
         <thead><tr><th scope="col">항목</th><th scope="col">버튼 위치 · 메뉴</th><th scope="col">사용 방법과 확인 사항</th><th scope="col">영상 · 설명서</th><th scope="col"><svg class="ico" role="img" aria-label="즐겨찾기"><use href="#bookmark"/></svg></th></tr></thead>
@@ -118,7 +119,20 @@
 <dialog id="reader" aria-labelledby="readerTitle">
   <div class="toolbar"><h2 id="readerTitle"></h2><button id="closeReader" type="button" aria-label="설명서 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
   <div id="bookContent" tabindex="0"></div>
-  <div class="readerFooter"><span id="readerSource"></span><a id="readerPDF" target="_blank" rel="noopener noreferrer">PDF 열기</a><a id="readerWeb" rel="noopener noreferrer" target="_blank">원문 보기</a></div>
+  <div class="readerFooter"><span id="readerSource"></span><button type="button" class="pageJump" id="readerPDF" hidden></button><a id="readerWeb" rel="noopener noreferrer" target="_blank">원문 보기</a></div>
+</dialog>
+<dialog id="pageViewer" aria-labelledby="pageTitle">
+  <div class="toolbar"><h2 id="pageTitle"></h2><button type="button" id="closePage" aria-label="PDF 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
+  <div id="pageLinks" aria-label="항목에 해당하는 쪽"></div>
+  <p id="relatedNote" hidden>차량 PDF에서는 관련 장치만 다룹니다. 세부 설정은 항목별 설명서에서 확인하세요.</p>
+  <div id="pagePaper" tabindex="0"><p id="pageMessage" role="status"></p><div id="pageCanvas"></div></div>
+  <div class="pageTools">
+    <button type="button" id="prevPage" aria-label="이전 쪽">‹</button>
+    <span id="pageCount" aria-live="polite"></span>
+    <button type="button" id="nextPage" aria-label="다음 쪽">›</button>
+    <button type="button" id="zoomPage">확대</button>
+    <a id="fullPage" target="_blank" rel="noopener noreferrer">전체 PDF</a>
+  </div>
 </dialog>
 <dialog id="setup" aria-labelledby="setupTitle">
   <div class="toolbar"><h2 id="setupTitle">SPOTG 앱 설치</h2><button id="closeSetup" aria-label="설정 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
@@ -134,7 +148,6 @@
     <p class="fine">참고자료에서 사용설명서 PDF와 항목별 본문도 저장할 수 있습니다. 영상과 외부 웹사이트는 인터넷이 필요합니다.</p>
   </div>
 </dialog>
-<button id="topButton" aria-label="맨 위로" hidden><svg class="ico"><use href="#up"/></svg></button>
 <dialog id="viewer" aria-labelledby="fileTitle">
   <div class="toolbar"><h2 id="fileTitle"></h2><a id="download">저장</a><button id="done" aria-label="문서 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
   <div class="photo"><img alt=""></div>

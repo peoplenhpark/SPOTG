@@ -1,4 +1,33 @@
-// Download directly from Kia into the user's browser. No third-party scripts or HTML are served from SPOTG.
+// The private, standalone HTML uses its embedded PDF and the native viewer.
+function pageControl(control, row, secondary, open) {
+  const data = row.querySelector('.watch').dataset;
+  const page = secondary ? data.extraPage : data.pages?.split(',')[0];
+  control.hidden = !page || page==='-';
+  control.onclick = null;
+  if (control.hidden) return;
+  const title = row.querySelector('strong').textContent;
+  const related = 'pdfRelated' in data;
+  const label = (related ? '관련 ' : '')+'PDF '+page+'쪽';
+  control.textContent = label;
+  control.setAttribute('aria-label',title+' · '+label+' 그림과 도표 보기');
+  control.onclick = () => open({title, related, page:Number(page), pages:data.pages.split(',').map(Number)});
+}
+function insertPageControls(open) {
+  for (const {el} of entries) {
+    const cell = el.querySelector('.watch[data-pages]');
+    if (!cell) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pageJump';
+    pageControl(button,el,false,open);
+    cell.append(button);
+  }
+}
+if (!web) {
+  const index = files.findIndex(f=>f.type==='PDF' && /2026.*스포티지.*사용설명서/.test(f.title));
+  if (index>=0) insertPageControls(({page})=>window.open(getURL(index)+'#page='+page,'_blank','noopener,noreferrer'));
+}
+// Fetch manuals from Kia. Only sanitized text, the PDF and selected screen images are stored.
 if (web) {
   const pdfSource = $('openPDF').href;
   const origin = new URL(pdfSource).origin;
@@ -13,30 +42,38 @@ if (web) {
   $('preferBooks').onchange = () => {
     try { localStorage.setItem(preference,String($('preferBooks').checked)); } catch {}
   };
-  const books = { pages:{}, pdf:null, date:0 };
+  const books = { pages:{}, figures:{}, pdf:null, date:0 };
+  const images = [...new Set([...document.querySelectorAll('[data-figures]')].flatMap(c=>c.dataset.figures.split(',')))];
   const loadBooks = libraryStore('read',null,slot).then(value => {
     if (value) Object.assign(books,value);
+    for (const url of Object.keys(books.pages)) if (!topics.includes(url)) delete books.pages[url];
   }).catch(()=>{});
-  let pdfURL, busy = false;
+  let pdfURL, currentBlob, busy = false;
+  /* PAGE VIEWER */
   const present = url => Array.isArray(books.pages[url]) &&
     ids(url).every(id => books.pages[url].some(part => part.id === id));
   function renderBooks(message) {
     const count = topics.filter(present).length;
-    const full = books.pdf && count === topics.length;
+    const pictures = images.filter(k=>books.figures[k]).length;
+    const full = books.pdf && count === topics.length && pictures === images.length;
     $('bookState').textContent = busy ? '저장 중' : full ? '오프라인 저장됨' :
       books.pdf || count ? '일부 저장됨' : '온라인';
     $('bookInfo').textContent = message || (full
-      ? '161개 항목의 기아 설명서 본문을 저장했습니다. 그림은 PDF나 온라인 원문에서 확인하세요. 영상과 Apple 지원은 인터넷이 필요합니다.'
-      : count || books.pdf ? (books.pdf ? 'PDF 저장됨' : 'PDF 미저장')+' · 본문 '+count+' / '+topics.length+'편 저장됨. 연결 후 나머지를 받을 수 있습니다.'
-      : 'PDF와 항목별 기아 설명서 본문을 이 기기에 저장합니다. 약 14 MB를 받는 동안 이 화면을 열어 두세요.');
+      ? entries.length+'개 항목의 기아 설명서 본문과 PDF, 주요 ccNC 화면을 저장했습니다. 기능별 PDF 쪽수를 누르면 그림과 도표가 열립니다. 영상과 Apple 지원은 인터넷이 필요합니다.'
+      : count || books.pdf ? (books.pdf ? 'PDF 저장됨' : 'PDF 미저장')+' · 본문 '+count+' / '+topics.length+'편 · ccNC 그림 '+pictures+' / '+images.length+'장. 연결 후 나머지를 받을 수 있습니다.'
+      : 'PDF와 항목별 기아 설명서 본문, 주요 ccNC 화면을 이 기기에 저장합니다. 약 15 MB를 받는 동안 이 화면을 열어 두세요.');
     $('bookProgress').hidden = !busy;
     $('storeBooks').disabled = busy;
     $('storeBooks').textContent = busy ? '저장 중…' : full ? '새로 받기' : count || books.pdf ? '이어서 저장' : '설명서 오프라인 저장';
     $('forgetBooks').hidden = busy || !(count || books.pdf);
     $('preferLabel').hidden = !count;
     $('exportPDF').hidden = !books.pdf;
-    if (pdfURL) URL.revokeObjectURL(pdfURL);
-    pdfURL = books.pdf ? URL.createObjectURL(books.pdf) : '';
+    if (currentBlob !== books.pdf) {
+      if (pdfURL) URL.revokeObjectURL(pdfURL);
+      currentBlob = books.pdf;
+      pdfURL = books.pdf ? URL.createObjectURL(books.pdf) : '';
+      releaseDocument();
+    }
     $('openPDF').href = pdfURL || pdfSource;
     $('exportPDF').href = pdfURL;
   }
@@ -87,15 +124,22 @@ if (web) {
     if (!response.ok || new URL(response.url).origin !== origin) throw Error('Unavailable');
     return response;
   }
+  async function getImage(name) {
+    const url = origin+'/ivi/ccNC/AVNT/KOR/Korean/contents/images/D-'+name+'.png?source=spotg';
+    const file = await (await officialFile(url)).blob();
+    if (!/^image\/(png|jpeg)$/.test(file.type)) throw Error('Not a screen image');
+    return file;
+  }
   async function storeBooks() {
     if (busy) return;
     if (!navigator.onLine) return notice('인터넷에 연결한 뒤 저장하세요.');
     busy = true;
-    const refresh = books.pdf && topics.every(present);
+    const refresh = books.pdf && topics.every(present) && images.every(k=>books.figures[k]);
     const queue = topics.filter(url => refresh || !present(url));
+    const missing = images.filter(k=>refresh || !books.figures[k]);
     const bar = $('bookProgress');
-    bar.max = topics.length + 1;
-    bar.value = topics.length - queue.length;
+    bar.max = topics.length + images.length + 1;
+    bar.value = bar.max - 1 - queue.length - missing.length;
     renderBooks('기아 공식 설명서를 준비하고 있습니다.');
     let failed = 0;
     const save = () => libraryStore('save',books,slot);
@@ -103,9 +147,8 @@ if (web) {
       navigator.storage?.persist?.().catch(()=>{});
       if (!books.pdf || refresh) {
         try {
-          const file = await (await officialFile(pdfSource)).blob();
-          if (file.size < 100000 || await file.slice(0,5).text() !== '%PDF-') throw Error('Not a PDF');
-          books.pdf = file;
+          books.pdf = await downloadPDF();
+          renderBooks('PDF를 받았습니다. 기아 설명서 본문을 저장합니다.');
         } catch { failed++; }
         await save();
       }
@@ -123,6 +166,13 @@ if (web) {
         $('bookInfo').textContent = '기아 설명서 본문을 확인하고 있습니다. '+(topics.length-queue.length)+' / '+topics.length;
         if (queue.length % 15 < 3) await save();
       }
+      while (missing.length && navigator.onLine) {
+        $('bookInfo').textContent = 'ccNC 화면을 저장하고 있습니다. '+(images.length-missing.length)+' / '+images.length;
+        await Promise.all(missing.splice(0,3).map(async name=>{
+          try { books.figures[name] = await getImage(name); } catch { failed++; }
+          bar.value++;
+        }));
+      }
       books.date = Date.now();
       await save();
       busy = false;
@@ -130,10 +180,15 @@ if (web) {
     } catch {
       busy = false;
       const stored = await libraryStore('read',null,slot).catch(()=>null);
-      Object.assign(books, stored || {pdf:null,pages:{},date:0});
+      Object.assign(books, {pdf:null,pages:{},figures:{},date:0},stored);
       renderBooks('저장 공간 또는 브라우저 설정을 확인한 뒤 다시 시도하세요.');
     }
   }
+  const pictureURLs = [];
+  function releasePictures() {
+    for (const url of pictureURLs.splice(0)) URL.revokeObjectURL(url);
+  }
+  $('reader').addEventListener('close',releasePictures);
   function viewChapter(a) {
     const parts = books.pages[pageURL(a)];
     if (!parts) return notice('참고자료에서 설명서를 먼저 저장하세요.');
@@ -145,13 +200,13 @@ if (web) {
       a.href.includes('/2023/') ? '스포티지 HEV 2023' : '스포티지 HEV 2026')+' · 본문 저장본';
     $('readerWeb').href = a.href;
     $('readerWeb').hidden = !navigator.onLine;
-    $('readerPDF').hidden = !pdfURL || !a.href.includes('/2026/');
-    $('readerPDF').href = pdfURL;
+    const secondary = a.classList.contains('related');
+    pageControl($('readerPDF'),row,secondary,openPages);
     let target;
     const hint = document.createElement('p');
     hint.className = 'privacy';
-    hint.textContent = a.href.endsWith('/Video.html') ? '영상은 인터넷 연결 후 원문에서 재생할 수 있습니다.'
-      : '그림과 기호는 원문이나 PDF에서 확인하세요.';
+    hint.textContent = $('readerPDF').hidden ? '2026년형 차량 PDF에 별도 설명이 없는 항목입니다.'
+      : '아래 PDF 쪽수를 눌러 그림과 도표를 확인하세요.';
     content.append(hint);
     for (const part of parts) {
       if (part.title) {
@@ -166,6 +221,25 @@ if (web) {
         content.append(p);
       }
     }
+    releasePictures();
+    const figures = row.querySelector('.watch').dataset.figures;
+    if (!secondary && figures) {
+      const box = document.createElement('div');
+      box.className = 'screenImages';
+      (target || hint).after(box);
+      for (const name of figures.split(',')) {
+        const screen = document.createElement('img');
+        screen.alt = '기아 ccNC · '+$('readerTitle').textContent;
+        const show = file=>{
+          if (!box.isConnected) return;
+          screen.src = URL.createObjectURL(file);
+          pictureURLs.push(screen.src);
+          box.append(screen);
+        };
+        if (books.figures[name]) show(books.figures[name]);
+        else if (navigator.onLine) getImage(name).then(show).catch(()=>{});
+      }
+    }
     $('reader').showModal();
     content.scrollTop = 0;
     if (target) content.scrollTop = target.getBoundingClientRect().top - content.getBoundingClientRect().top - 16;
@@ -173,16 +247,18 @@ if (web) {
   $('closeReader').onclick = () => $('reader').close();
   $('storeBooks').onclick = storeBooks;
   $('forgetBooks').onclick = async () => {
-    if (busy || !confirm('이 기기의 설명서 PDF와 저장한 본문을 삭제할까요? 차량 서류는 유지됩니다.')) return;
+    if (busy || !confirm('이 기기의 설명서 PDF와 본문, ccNC 그림을 삭제할까요? 차량 서류는 유지됩니다.')) return;
     try {
       await libraryStore('delete',null,slot);
-      Object.assign(books,{pdf:null,pages:{},date:0});
+      Object.assign(books,{pdf:null,pages:{},figures:{},date:0});
       renderBooks();
     } catch { notice('설명서 저장본을 삭제하지 못했습니다.'); }
   };
   loadBooks.then(()=>{
     $('books').hidden = false;
     renderBooks();
+    // Existing complete downloads only need the new ccNC images.
+    if (navigator.onLine && books.pdf && topics.every(present) && !Object.keys(books.figures).length) storeBooks();
   });
   $('catalogTable').addEventListener('click', async event=>{
     const a = event.target.closest('a.manual,a.related');

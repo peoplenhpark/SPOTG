@@ -7,11 +7,22 @@ import { createHash } from 'node:crypto';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const read = path => readFileSync(join(root, 'src', path), 'utf8').replaceAll('\r\n','\n');
 const chapters = [], rows = [];
-const categories = {키:'스마트키·도어', 시트:'시트·실내', 조명:'조명·시야', 주행:'주행·제동', 주차:'주차·카메라', 공조:'냉난방·열선', 기기:'연결·미디어', 화면:'계기판·설정', 안내:'영상 안내'};
+const categories = {주차:'주차·카메라', 조명:'조명·시야', 주행:'주행·제동', 키:'스마트키·도어', 시트:'시트·실내', 공조:'냉난방·열선', 기기:'연결·미디어', 화면:'계기판·설정'};
 const seconds = time => {
   assert.match(time, /^\d\d:[0-5]\d$/);
   return Number(time.slice(0,2))*60 + Number(time.slice(3));
 };
+// Physical PDF page numbers (1-based), keyed by video time so regrouping is safe.
+const pageIndex = new Map();
+for (const line of read('pdf-pages.txt').trim().split('\n')) {
+  const [time,raw,extraPage='',figures='',...rest] = line.split('|');
+  assert(!pageIndex.has(time) && !rest.length, line);
+  const pages = raw === '-' ? [] : raw.replace(/^~/,'').split(',');
+  assert(pages.every(n=>/^[1-9]\d*$/.test(n) && +n<=421) && pages.length===new Set(pages).size, line);
+  assert(!extraPage || extraPage==='-' || pages.includes(extraPage), line);
+  assert(!figures || /^[a-zA-Z0-9_]+(,[a-zA-Z0-9_]+)*$/.test(figures), line);
+  pageIndex.set(time, {pages,related:raw.startsWith('~'),extraPage,figures});
+}
 for (const line of read('guide.txt').trim().split('\n')) {
   if (!line.trim()) continue;
   if (line.startsWith('@')) {
@@ -28,13 +39,16 @@ for (const line of read('guide.txt').trim().split('\n')) {
   const ch = chapters.at(-1);
   if (rows.at(-1)?.ch !== ch.id) assert.equal(time, ch.start);
   if (parts.length===8) assert.match(extra, /^[^:]+:[^:]+$/);
-  rows.push({time,sec,cat,title,path,detail,aliases,manual,extra,ch:ch.id});
+  const pdf = pageIndex.get(time);
+  assert(pdf && !!extra === !!pdf.extraPage, 'PDF 색인 확인 '+time);
+  rows.push({time,sec,cat,title,path,detail,aliases,manual,extra,ch:ch.id,pdf});
 }
-assert.equal(chapters.length, 23);
+assert.equal(rows.length, pageIndex.size);
+assert.equal(chapters.length, 20);
 assert.equal(new Set(rows.map(r=>r.ch)).size, chapters.length);
 const template = read('template.html').replace('/* STYLES */',()=>read('style.css'))
   .replace('/* APP */',()=>read('app.js')).replace('/* OFFLINE */',()=>read('offline.js'))
-  .replace('/* MANUALS */',()=>read('manuals.js'));
+  .replace('/* MANUALS */',()=>read('manuals.js').replace('/* PAGE VIEWER */',()=>read('page-viewer.js')));
 const esc = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icon = id => '<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
 const blank = 'target="_blank" rel="noopener noreferrer"';
@@ -54,19 +68,25 @@ function manualLink(key, title, extraLabel) {
     assert(vehicle || /^[A-Z][a-zA-Z_]+(?:#dd?2e\d+)?$/.test(key), '설명서 경로 확인: '+key);
     const base = vehicle ? '/full_webhelp/NQ5KH/2026/ko_KR/topics/chapter' : '/ivi/ccNC/AVNT/KOR/Korean/';
     href = kia + base + page + '.html' + (hash ? '#'+hash : '');
-    label = vehicle ? '차량 설명서' : page==='Video' ? '영상 설명서' : 'ccNC 설명서';
+    label = vehicle ? '차량 설명서' : 'ccNC 설명서';
   }
   const text = extraLabel ? '관련 설명서 · '+extraLabel : label;
   return '<a class="'+(extraLabel?'related':'manual')+'" '+blank+' href="'+esc(href)+'" aria-label="'+esc(title+' · '+text)+'">'+esc(text)+icon('arrow')+'</a>';
 }
-function rowHTML({sec,cat,title,detail,time,path,manual,extra,ch}) {
+function rowHTML({sec,cat,title,detail,time,path,manual,extra,ch,pdf}) {
   const [extraLabel,extraKey] = extra ? extra.split(':') : [];
+  const attributes = [
+    pdf.pages.length && 'data-pages="'+pdf.pages.join(',')+'"',
+    pdf.related && 'data-pdf-related',
+    pdf.extraPage && 'data-extra-page="'+pdf.extraPage+'"',
+    pdf.figures && 'data-figures="'+pdf.figures+'"'
+  ].filter(Boolean).join(' ');
   return `
 <tr data-time="${sec}" data-category="${cat}" data-chapter="${ch}">
   <td class="what"><small>${esc(chapters[ch].title)}</small><strong>${esc(title)}</strong></td>
   <td class="how">${esc(path)}</td>
   <td class="why">${esc(detail)}${extraKey ? ' '+manualLink(extraKey,title,extraLabel) : ''}</td>
-  <td class="watch"><a ${blank} class="seek" href="${video}&amp;t=${sec}s" aria-label="${esc(title)} ${time}부터 재생">${icon('play')}${time}<span aria-hidden="true">영상 보기</span></a>${manualLink(manual,title)}</td>
+  <td class="watch" ${attributes}><a ${blank} class="seek" href="${video}&amp;t=${sec}s" aria-label="${esc(title)} ${time}부터 재생">${icon('play')}${time}<span aria-hidden="true">영상 보기</span></a>${manualLink(manual,title)}</td>
   <td class="star"><button class="save" aria-label="${esc(title)} 즐겨찾기" aria-pressed="false">${icon('bookmark')}</button></td>
 </tr>`;
 }
@@ -101,6 +121,7 @@ build(join(root, 'index.html'), []);
 // A change to the app shell or worker must trigger a new cache, even for a data-only edit.
 const manifest=JSON.parse(readFileSync(join(root,'manifest.webmanifest'),'utf8'));
 const assets=['./index.html','./manifest.webmanifest','./icons/car-180.png',...manifest.icons.map(i=>i.src)];
+for (const file of ['pdf.min.js','pdf.worker.min.js','openjpeg_nowasm_fallback.js','Adobe-Korea1-UCS2.bcmap']) assets.push('./vendor/pdfjs/'+file);
 const worker=read('worker.js');
 const hash=createHash('sha256').update(worker);
 for(const path of assets) hash.update(path).update(readFileSync(join(root,path)));

@@ -14,14 +14,29 @@ function setExpanded(group, expanded) {
   group.button.setAttribute('aria-expanded',String(expanded));
   group.el.classList.toggle('folded',!expanded);
 }
+function updateToggle() {
+  const allOpen = groups.every(group=>!group.el.classList.contains('folded'));
+  $('toggleGroups').textContent = allOpen ? '모두 접기' : '모두 펼치기';
+  $('catalogTable').classList.toggle('collapsed',groups.every(group=>group.el.classList.contains('folded')));
+}
+$('toggleGroups').onclick=()=>{
+  const expand = groups.some(group=>group.el.classList.contains('folded'));
+  for (const group of groups) setExpanded(group,expand);
+  updateToggle();
+};
 for(const group of groups) {
-  group.button.onclick=()=>setExpanded(group,group.el.classList.contains('folded'));
+  group.button.onclick=()=>{
+    setExpanded(group,group.el.classList.contains('folded'));
+    updateToggle();
+  };
 }
 const entries = Array.from($('catalogTable').querySelectorAll('tr[data-time]'), (el,i)=>{
   const { time, category, chapter } = el.dataset;
   const words = [el.textContent, guide.aliases[i], guide.categories[category]];
   return { el, time, category, chapter, text: normalize(words.join(' ')), button: el.querySelector('.save') };
 });
+// Old bookmarks can refer to entries removed from this edition.
+saved = new Set(entries.filter(row=>saved.has(row.time)).map(row=>row.time));
 for(const [key,name] of Object.entries(guide.categories)) {
   cat.add(new Option(name,key));
 }
@@ -50,6 +65,8 @@ function update(){
     group.count.textContent=n+'개';
   }
   const filtered=!!(tokens.length||cat.value||ch.value);
+  $('toggleGroups').hidden = filtered || tab!=='guide';
+  $('hint').hidden = !$('toggleGroups').hidden;
   $('reset').hidden=!filtered;
   $('erase').hidden=!q.value;
   $('quick').hidden=tab==='saved';
@@ -69,7 +86,9 @@ function update(){
   }
 }
 function refresh(){
-  for(const group of groups) setExpanded(group,true);
+  const expand = tab!=='guide' || !!(q.value.trim() || cat.value || ch.value);
+  for(const group of groups) setExpanded(group,expand);
+  updateToggle();
   update();
   const top = Math.ceil(heading.getBoundingClientRect().bottom + window.scrollY);
   const narrow = window.matchMedia('(max-width:760px), (max-width:950px) and (max-height:520px)').matches;
