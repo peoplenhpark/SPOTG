@@ -6,6 +6,10 @@
 *.[jJ][pP][gG]
 *.[jJ][pP][eE][gG]
 *.[pP][nN][gG]
+!icons/car-180.png
+!icons/car-192.png
+!icons/car-512.png
+!icons/car-maskable.png
 *.info.json
 *.mp4
 *.zip

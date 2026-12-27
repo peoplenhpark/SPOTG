@@ -7,11 +7,21 @@ const storageKey = 'spotg:UCBLeKH_OnA:saved:v1';
 let saved = new Set();
 try { saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); } catch {}
 let tab = '', noticeTimer;
-const entries = Array.from($('listBody').rows, (el,i)=>{
+const groups = Array.from($('catalogTable').tBodies, el=>({
+  el, button:el.querySelector('.divider button'), count:el.querySelector('.groupCount')
+}));
+function setExpanded(group, expanded) {
+  group.button.setAttribute('aria-expanded',String(expanded));
+  group.el.classList.toggle('folded',!expanded);
+}
+for(const group of groups) {
+  group.button.onclick=()=>setExpanded(group,group.el.classList.contains('folded'));
+}
+const entries = Array.from($('catalogTable').querySelectorAll('tr[data-time]'), (el,i)=>{
   const { time, category, chapter } = el.dataset;
   const linked = el.querySelector('.manual');
   if(linked) el.querySelector('.watch').append(linked.cloneNode(true));
-  const words = [el.textContent, guide.aliases[i], guide.chapters[chapter].title,guide.categories[category]];
+  const words = [el.textContent, guide.aliases[i], guide.categories[category]];
   return { el, time, category, chapter, text: normalize(words.join(' ')), button: el.querySelector('.save') };
 });
 for(const [key,name] of Object.entries(guide.categories)) {
@@ -36,6 +46,11 @@ function update(){
     if(visible) count++;
   }
   $('nSaved').textContent=saved.size||'';
+  for (const group of groups) {
+    const n=group.el.querySelectorAll('tr[data-time]:not([hidden])').length;
+    group.el.hidden=!n;
+    group.count.textContent=n+'개';
+  }
   const filtered=!!(tokens.length||cat.value||ch.value);
   $('reset').hidden=!filtered;
   $('erase').hidden=!q.value;
@@ -52,10 +67,11 @@ function update(){
     $('empty').querySelector('p').textContent=none?'자주 쓰는 항목의 책갈피를 눌러 여기에 모아 보세요.':'검색어를 줄이거나 다른 분류를 선택해 보세요.';
     const btn=$('empty').querySelector('button');
     btn.textContent=none?'기능 찾아보기':'필터 초기화';
-    btn.onclick=()=>{if(none) location.hash='guide'; else reset();};
+    btn.onclick=()=>{if(none) location.hash=$('homeLink').hash; else reset();};
   }
 }
 function refresh(){
+  for(const group of groups) setExpanded(group,true);
   update();
   const top = Math.ceil(heading.getBoundingClientRect().bottom + window.scrollY);
   const narrow = window.matchMedia('(max-width:760px), (max-width:950px) and (max-height:520px)').matches;
@@ -75,7 +91,7 @@ function changeTab(){
   });
   $('references').hidden=tab!=='refs';
   $('catalog').hidden=tab==='refs';
-  if(!guide.files.length && location.protocol!=='file:') showSharedFiles(code);
+  if(web && tab==='refs') showSharedFiles(code || pastedCode);
   $('title').textContent=tab==='saved'?'즐겨찾기':'더 뉴 스포티지';
   $('sub').textContent=tab==='saved'?'이 브라우저에 저장한 기능':'1.6 터보 하이브리드 · 시그니처 풀옵션 시연';
   reset();window.scrollTo(0,0);
@@ -94,7 +110,7 @@ $('quick').onclick=e=>{
   q.value=q.value===e.target.textContent?'':e.target.textContent;
   refresh();
 };
-$('listBody').onclick=e=>{
+$('catalogTable').onclick=e=>{
   const btn=e.target.closest('button.save');
   if(!btn) return;
   const t=btn.closest('tr').dataset.time;
@@ -107,49 +123,10 @@ $('listBody').onclick=e=>{
 window.addEventListener('scroll',()=>{ $('topButton').hidden=window.scrollY<640; },{passive:true});
 $('topButton').onclick=()=>window.scrollTo(0,0);
 
-// Keep the document key in the URL fragment. Never add it to a request or local storage.
+// Only create local blob URLs for documents the user opens.
 const viewer=$('viewer'), photo=viewer.querySelector('.photo'), img=photo.querySelector('img');
 const urls=new Map();
-let files=guide.files, activeCode='', pending=false;
-async function showSharedFiles(code) {
-  if (activeCode!==code) {
-    if(viewer.open) viewer.close();
-    for(const url of urls.values()) URL.revokeObjectURL(url);
-    urls.clear();
-    files=[];
-    $('fileList').replaceChildren();
-    $('fileCount').textContent='';
-    $('personal').hidden=!code;
-    $('retry').hidden=true;
-    activeCode=code;
-    pending=false;
-  }
-  if (!code || tab!=='refs' || files.length || pending) return;
-  pending=true;
-  $('retry').hidden=true;
-  $('fileStatus').textContent='불러오는 중';
-  $('privacy').textContent='차량 서류를 여는 중입니다.';
-  try {
-    const raw=atob(code.replaceAll('-','+').replaceAll('_','/')+'=');
-    const key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
-    const res=await fetch('./library.bin',{credentials:'omit',redirect:'error',cache:'no-cache'});
-    if(!res.ok) throw Error('Unavailable');
-    const bytes=new Uint8Array(await res.arrayBuffer());
-    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
-    if(activeCode!==code) return;
-    files=JSON.parse(new TextDecoder().decode(data));
-    drawFiles();
-    $('fileStatus').textContent='링크 공유';
-    $('privacy').textContent='이 주소를 받은 사람은 차량 서류를 볼 수 있습니다. 암호가 있는 PDF는 기존 암호로 열어 주세요.';
-  } catch {
-    if(activeCode!==code) return;
-    files=[];
-    $('fileStatus').textContent='열기 실패';
-    $('privacy').textContent='인터넷 연결과 서류가 포함된 전체 주소를 확인해 주세요.';
-    $('retry').hidden=false;
-  } finally { if(activeCode===code) pending=false; }
-}
-$('retry').onclick=()=>showSharedFiles(activeCode);
+let files=guide.files;
 function getURL(i) {
   if(!urls.has(i)){
     const file=files[i];
@@ -176,6 +153,14 @@ function drawFiles(){
     name.append(info);
     const link=wrap.querySelector('a');
     link.setAttribute('aria-label',file.title+' 열기');
+    if(file.type==='PDF'){
+      const download=document.createElement('a');
+      download.textContent='저장';
+      download.setAttribute('aria-label', file.title+' PDF 파일 저장');
+      download.download=file.name;
+      download.href=getURL(i);
+      wrap.insertBefore(download,link);
+    }
     link.onclick=e=>{
       const url=getURL(i);
       if(file.type==='PDF'||!viewer.showModal){link.href=url;return;}
@@ -196,4 +181,3 @@ $('zoom').onclick=img.onclick=()=>{
   const zoomed=photo.classList.toggle('zoom');
   photo.scrollTo(0,0);$('zoom').textContent=zoomed?'화면에 맞추기':'원본 크기로 확대';
 };
-changeTab();

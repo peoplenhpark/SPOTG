@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "SPOTG · 스포티지 차량 가이드",
+  "short_name": "SPOTG",
+  "description": "스포티지 기능 검색, 즐겨찾기와 내 차량 서류를 오프라인에서도 확인하세요.",
+  "lang": "ko",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f8f8",
+  "theme_color": "#113c3c",
+  "icons": [
+    { "src": "./icons/car-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/car-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/car-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "참고자료", "url": "./#refs" },
+    { "name": "즐겨찾기", "url": "./#saved" }
+  ]
+}

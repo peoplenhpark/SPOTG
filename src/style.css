@@ -92,6 +92,7 @@ td{border-top:1px solid #e3eaea;line-height:1.65;font-size:15px}
 .resources span{flex:1}
 .resources small{display:block;font-weight:400;color:var(--dim);margin-top:4px;font-size:13px}
 .resources .file a{min-height:44px;padding:0 18px;border:none;background:var(--mint);color:var(--teal);border-radius:12px;font-size:14px;flex:none}
+.resources .file a[download]{padding-inline:6px;background:none}
 .privacy{font-size:13px;line-height:1.7;margin:10px 2px 22px}
 dialog{padding:0;border:0;border-radius:16px;max-width:min(900px,98vw);width:100%;max-height:98vh;overflow:hidden;color:var(--ink)}
 dialog[open]{display:flex;flex-direction:column;height:92vh;height:92dvh}
@@ -170,4 +171,48 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:365px){#quick{gap:5px}#quick button{padding-inline:10px}.headline h1{font-size:22px}#hint{font-size:11px}tbody tr{padding-inline:13px}.filters select{font-size:14px}.resources .file{gap:7px;padding-inline:10px}}
 @media(max-width:365px){#hint{display:none}}
 @media(max-height:520px){.controls{position:static}}
-@media print{nav,.controls,#quick,#topButton,.save,#reset,#hint,.original,.star,th:last-child,#toast{display:none!important}header{background:white;color:black}.headline{padding:0}.sheet{overflow:visible}tr{break-inside:avoid}td,th{font-size:11px;padding:6px}.what strong{font-size:12px}.watch .manual{display:none}}
+.divider th{padding:0;width:auto;text-align:left;background:#e2efec;border-top:1px solid #c8dfd9}
+.divider button{display:flex;align-items:center;width:100%;min-height:54px;gap:10px;padding:8px 20px;color:var(--pine);font-weight:750;font-size:17px}
+.divider .number{font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums;background:var(--pine);color:var(--lime);padding:3px 8px;border-radius:8px}
+.groupCount{color:var(--teal);font-size:13px;font-weight:600}
+.divider .ico{margin-left:auto;transform:rotate(180deg)}
+.folded .ico{transform:none}
+.group.folded tr[data-time]{display:none}
+.divider button:focus-visible{outline-offset:-3px}
+#appMenu,#closeSetup,.primary,.subtle{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;font-weight:700;border-radius:12px;font-size:14px;padding:0 14px}
+#appMenu{color:var(--lime);box-shadow:inset 0 0 0 1px #bcf07259}
+#appMenu .ico{width:18px;height:18px}
+#setup{width:min(430px,94vw);max-height:90dvh;border-radius:20px;box-shadow:0 18px 60px #001f2640}
+#setup[open]{height:auto;padding:0}
+#setup .toolbar{border-bottom:1px solid var(--line);padding:8px 10px 8px 22px}
+#closeSetup{padding:0;width:44px}
+.setupBody{padding:20px 22px;overflow:auto}
+.setupBody p{font-size:15px;line-height:1.7}
+.setupBody .fine,#docMessage{font-size:13px;color:var(--dim);margin-top:12px}
+.setupBody h3{font-size:17px;line-height:1.4;margin:0 0 6px}
+#setupStatus{color:var(--teal);font-weight:650;margin:0 0 6px}
+#installBlock{padding-bottom:18px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.setupBody button{width:100%;margin-top:14px;min-height:48px}
+.primary{background:var(--pine);color:white}
+.subtle{border:1px solid #b6ceca;color:var(--teal);background:white}
+#personal .privacy{margin-bottom:12px}
+.docActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.docActions button:disabled{opacity:.5;cursor:wait}
+#removeDocs{color:#824333}
+#docMessage{font-weight:600}
+#fileStatus{color:var(--teal);font-weight:650}
+#fileList:empty{display:none}
+#personal{padding-bottom:8px}
+#linkForm{margin:12px 0}
+#linkForm label{font-size:14px;font-weight:650}
+#docLink{display:block;margin-top:6px;width:100%;padding:11px 13px;border:1px solid #8cb3ae;background:white;border-radius:12px;font-size:16px;-webkit-text-security:disc}
+#docLink::placeholder{-webkit-text-security:none}
+@media(max-width:760px),(max-width:950px) and (max-height:520px){
+  .group+.group{margin-top:16px}
+  .sheet .divider,.sheet .divider th{display:block;border:0;background:none;box-shadow:none;padding:0;width:100%}
+  .divider button{border-radius:13px;background:#dfefeb;padding:8px 14px;gap:9px;min-height:49px}
+  #appMenu{padding:0 10px;font-size:13px;min-height:44px;box-shadow:none;margin-right:-6px}
+  .what small{font-size:12px;font-weight:550}
+  .docActions button{font-size:14px;padding:0 12px}
+}
+@media print{nav,.controls,#quick,#topButton,.save,#reset,#hint,.original,.star,thead th:last-child,#toast,#appMenu,.docActions,#linkForm{display:none!important}header{background:white;color:black}.headline{padding:0}.sheet{overflow:visible}tr{break-inside:avoid}td,th{font-size:11px;padding:6px}.what strong{font-size:12px}.watch .manual{display:none}}

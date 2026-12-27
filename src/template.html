@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#113c3c">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <!-- WEB HEAD -->
   <title>SPOTG · 더 뉴 스포티지 %%EDITION%%</title>
   <style>/* STYLES */</style>
   <noscript><style>nav,.controls,#quick,.star,#hint,th:last-child{display:none!important}.why .manual{display:inline-flex}</style></noscript>
@@ -23,10 +24,12 @@
   <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></symbol>
   <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+  <symbol id="install" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
 </svg>
 <header>
   <div class="wrap bar">
-    <a class="logo" href="#guide" aria-label="SPOTG 처음으로">
+    <a class="logo" id="homeLink" href="#guide" aria-label="SPOTG 처음으로">
       <svg width="38" height="30" viewBox="0 0 44 33" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3"><path d="M3 22V12l4-2 4-7h22l4 7 4 2v10M5 17l6 1.5L14 25h16l3-6.5 6-1.5M11 10h22M6 24v5h5m27-5v5h-5"/><path d="M18 19h8" stroke="#b9ed68"/></svg>
       SPOTG
     </a>
@@ -35,7 +38,8 @@
       <a href="#saved" data-tab="saved"><svg class="ico"><use href="#bookmark"/></svg>즐겨찾기<span id="nSaved"></span></a>
       <a href="#refs" data-tab="refs"><svg class="ico"><use href="#folder"/></svg>참고자료</a>
     </nav>
-    <span class="model">SPORTAGE <b>HEV</b></span>
+    <span id="model" class="model">SPORTAGE <b>HEV</b></span>
+    <button id="appMenu" type="button" hidden aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#install"/></svg><span>앱 설치</span></button>
   </div>
 </header>
 <main class="wrap">
@@ -58,22 +62,34 @@
     <div id="quick" aria-label="바로 찾기"><span>바로 찾기</span><button>방전</button><button>김서림</button><button>세차</button><button>디지털 키</button></div>
     <div class="summary"><h2 id="result" aria-live="polite">기능별 목록</h2><button id="reset" hidden>필터 초기화</button><span id="hint">시간을 누르면 해당 장면이 열립니다</span></div>
     <div class="sheet">
-      <table aria-label="영상 순서로 정리한 기능별 사용법">
+      <table id="catalogTable" aria-label="분류별 차량 기능과 사용법">
         <thead><tr><th scope="col">항목</th><th scope="col">버튼 위치 · 메뉴</th><th scope="col">사용 방법과 확인 사항</th><th scope="col">영상 재생</th><th scope="col"><svg class="ico" role="img" aria-label="즐겨찾기"><use href="#bookmark"/></svg></th></tr></thead>
-        <tbody id="listBody"><!-- ROWS --></tbody>
+<!-- ROWS -->
       </table>
     </div>
     <div id="empty" hidden><h2></h2><p></p><button></button></div>
     <p class="note">영상의 시연 차량과 실제 차량의 연식·옵션·소프트웨어가 다를 수 있습니다. 운전 중에는 화면을 조작하지 마세요. <a href="#refs">영상 및 기아 설명서 보기</a></p>
   </section>
   <section id="references" hidden aria-labelledby="refTitle">
-    <div class="headline"><div><h1 id="refTitle">참고자료</h1><p>차량 서류와 기능별 설명서</p></div></div>
+    <div class="headline"><div><h1 id="refTitle">참고자료</h1><p id="guideStatus" role="status">차량 서류와 기능별 설명서</p></div></div>
     <section id="personal" hidden><div class="sectionTitle"><h2>내 차량 서류 <b id="fileCount"></b></h2><span id="fileStatus">개인용 · 로컬 보관</span></div>
       <div id="fileList" class="resources"></div>
       <p class="privacy" id="privacy">개인용 HTML에는 서류 원본이 포함되어 있습니다. 파일을 공유하면 서류도 함께 전달됩니다. 암호가 설정된 PDF는 열 때 기존 암호가 필요합니다.</p>
-      <button hidden id="retry" class="seek" type="button">다시 시도</button>
+      <div id="linkForm" hidden>
+        <label for="docLink">서류가 포함된 SPOTG 링크</label>
+        <input id="docLink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="전체 링크 붙여넣기" maxlength="512">
+      </div>
+      <div class="docActions" id="docActions" hidden>
+        <button hidden id="connectDocs" class="primary" type="button">서류 연결</button>
+        <button hidden id="saveDocs" class="primary" type="button">오프라인 저장</button>
+        <button hidden id="copyLink" class="subtle" type="button">서류 링크 복사</button>
+        <button hidden id="refreshDocs" class="subtle" type="button">새로 받기</button>
+        <button hidden id="removeDocs" class="subtle" type="button">기기에서 삭제</button>
+        <button hidden id="retry" class="seek" type="button">다시 시도</button>
+      </div>
+      <p id="docMessage" role="status" hidden></p>
     </section>
-    <div class="sectionTitle"><h2>영상과 사용 설명서</h2><span>외부 링크</span></div>
+    <div class="sectionTitle"><h2>영상과 사용 설명서</h2><span>인터넷 필요</span></div>
     <div class="resources" id="sources">
       <a href="https://www.youtube.com/watch?v=UCBLeKH_OnA" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#play"/></svg><span>스포티지 페이스리프트 버튼과 사용 팁<small>블라인드_Car Story · 2025.01.22 · 55:17</small></span><svg class="ico"><use href="#arrow"/></svg></a>
       <a href="https://ownersmanual.kia.com/full_webhelp/NQ5KH/2025/ko_KR/topics/chapter4.html" rel="noopener noreferrer" target="_blank"><svg class="ico"><use href="#list"/></svg><span>기아 사용 설명서 · 편의 장치<small>스포티지 HEV 2025 · 스마트키, 도어, 미러, 조명</small></span><svg class="ico"><use href="#arrow"/></svg></a>
@@ -85,6 +101,20 @@
     <p class="note">영상의 챕터, 한국어 스크립트 및 주요 시연 화면을 기준으로 시작점을 정리했습니다. 일부 링크는 설명 직전부터 재생됩니다. ‘설명서’는 2025년형 기아 자료를 연결합니다. 차량을 조작할 때는 해당 연식과 사양의 설명서를 우선하세요.</p>
   </section>
 </main>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="toolbar"><h2 id="setupTitle">SPOTG 앱 설치</h2><button id="closeSetup" aria-label="설정 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
+  <div class="setupBody">
+    <div id="installBlock">
+      <p id="installHelp"></p>
+      <button type="button" id="installApp" class="primary" hidden>SPOTG 설치</button>
+    </div>
+    <h3>오프라인 사용</h3>
+    <p id="setupStatus" role="status"></p>
+    <p>차량 서류는 설치한 앱의 참고자료에서 한 번 저장하세요. 서류가 보이지 않으면 서류용 링크를 붙여넣어 연결할 수 있습니다.</p>
+    <button type="button" class="seek" id="manageDocs">참고자료로 이동</button>
+    <p class="fine">유튜브 영상과 기아 웹 설명서는 인터넷 연결이 필요합니다.</p>
+  </div>
+</dialog>
 <button id="topButton" aria-label="맨 위로" hidden><svg class="ico"><use href="#up"/></svg></button>
 <dialog id="viewer" aria-labelledby="fileTitle">
   <div class="toolbar"><h2 id="fileTitle"></h2><a id="download">저장</a><button id="done" aria-label="문서 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
@@ -96,6 +126,8 @@
 <script>
 const guide = /* DATA */;
 /* APP */
+/* OFFLINE */
+changeTab();
 </script>
 </body>
 </html>
