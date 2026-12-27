@@ -1,0 +1,17 @@
+# 개인용 자료실과 서류는 공개 가이드에서 제외한다.
+**/참고자료/
+**/private/
+*개인용*.html
+*.[pP][dD][fF]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.info.json
+*.mp4
+*.zip
+.DS_Store
+Thumbs.db
+*.key
+*.url
+*.secret
+*.private.*
