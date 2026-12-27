@@ -26,8 +26,19 @@ $('toggleGroups').onclick=()=>{
 };
 for(const group of groups) {
   group.button.onclick=()=>{
-    setExpanded(group,group.el.classList.contains('folded'));
+    const opening = group.el.classList.contains('folded');
+    if (opening) {
+      for (const other of groups) if (other!==group) setExpanded(other,false);
+    }
+    setExpanded(group,opening);
     updateToggle();
+    if (opening) {
+      // Folding a long group above the selected one can move its title behind the filters.
+      const controls = $('catalog').querySelector('.controls');
+      const inset = (getComputedStyle(controls).position==='sticky' ? controls.offsetHeight : 0) + 8;
+      const top = group.button.getBoundingClientRect().top;
+      if (top<inset || top>window.innerHeight/2) window.scrollBy(0,top-inset);
+    }
   };
 }
 const entries = Array.from($('catalogTable').querySelectorAll('tr[data-time]'), (el,i)=>{
