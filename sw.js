@@ -2,7 +2,7 @@
 const assets = ["./index.html","./manifest.webmanifest","./icons/car-180.png","./icons/car-192.png","./icons/car-512.png","./icons/car-maskable.png","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js","./vendor/pdfjs/openjpeg_nowasm_fallback.js","./vendor/pdfjs/Adobe-Korea1-UCS2.bcmap"];
 const root = self.registration.scope;
 const prefix = 'spotg-shell:' + root + ':';
-const version = prefix + 'a16b4b17371c32be';
+const version = prefix + '88ec7425dfb460a7';
 const paths = new Set(assets.map(path => new URL(path, root).href));
 const entry = new URL('./index.html', root).href;
 

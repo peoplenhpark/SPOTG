@@ -10,6 +10,14 @@ let tab = '', noticeTimer;
 const groups = Array.from($('catalogTable').tBodies, el=>({
   el, button:el.querySelector('.divider button'), count:el.querySelector('.groupCount')
 }));
+// The search controls wrap to two rows on phones. Keep the title just below them.
+const controls = $('catalog').querySelector('.controls');
+function measureControls() {
+  $('catalogTable').style.setProperty('--controls-height',controls.offsetHeight+'px');
+}
+measureControls();
+if ('ResizeObserver' in window) new ResizeObserver(measureControls).observe(controls);
+else window.addEventListener('resize',measureControls);
 function setExpanded(group, expanded) {
   group.button.setAttribute('aria-expanded',String(expanded));
   group.el.classList.toggle('folded',!expanded);
@@ -32,13 +40,8 @@ for(const group of groups) {
     }
     setExpanded(group,opening);
     updateToggle();
-    if (opening) {
-      // Folding a long group above the selected one can move its title behind the filters.
-      const controls = $('catalog').querySelector('.controls');
-      const inset = (getComputedStyle(controls).position==='sticky' ? controls.offsetHeight : 0) + 8;
-      const top = group.button.getBoundingClientRect().top;
-      if (top<inset || top>window.innerHeight/2) window.scrollBy(0,top-inset);
-    }
+    // The group stays in normal flow even when its title is pinned.
+    group.el.scrollIntoView({block:opening ? 'start' : 'nearest'});
   };
 }
 const entries = Array.from($('catalogTable').querySelectorAll('tr[data-time]'), (el,i)=>{
