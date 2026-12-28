@@ -39,6 +39,16 @@ function extractFrame(file, at) {
   return 'data:image/jpeg;base64,'+bytes.toString('base64');
 }
 
+export function shortSummary({description, title}) {
+  const message = '1분 미만 영상은 3~5문장으로 설명하세요. '+title;
+  assert(typeof description==='string',message);
+  const summary = description.trim().replace(/\s+/g,' ');
+  const segmenter = new Intl.Segmenter('ko',{granularity:'sentence'});
+  const sentences = [...segmenter.segment(summary)];
+  assert(sentences.length>=3 && sentences.length<=5,message);
+  return summary;
+}
+
 export function videoScenes(item, file, suppliedPoster) {
   if (item.seconds<60) return [];
   // Reviewed cues take precedence, including for a continuous, single-camera demo.

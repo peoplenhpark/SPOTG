@@ -3,7 +3,7 @@ import { join, resolve, sep, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { videoScenes, sceneTime } from './src/scenes.mjs';
+import { videoScenes, sceneTime, shortSummary } from './src/scenes.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const read = path => readFileSync(join(root, 'src', path), 'utf8').replaceAll('\r\n','\n');
@@ -146,6 +146,8 @@ function clipHTML(item,category) {
   const key = id ?? video;
   const file = bundled.get(key);
   const long = seconds>=60;
+  const details = long ? esc(description ?? original)+sceneHTML(item,file) : esc(shortSummary(item));
+  const subject = esc(topic ?? channel);
   const format = file ? extname(file).slice(1).toUpperCase() : long?'YouTube':'YouTube Shorts';
   const length = long ? sceneTime(seconds) : seconds+'초';
   const watch = long ? 'watch?v='+video : 'shorts/'+video;
@@ -159,8 +161,8 @@ function clipHTML(item,category) {
   return `
 <tr data-operation="${key}" data-category="${category}" data-keywords="${esc(aliases||'')}">
   <td class="what"><small>${format} · ${length}</small><strong>${esc(title)}</strong></td>
-  <td class="how">${esc(topic ?? channel)}</td>
-  <td class="why">${esc(description ?? original)}${sceneHTML(item,file)}</td>
+  <td class="how">${long ? subject : `<span class="clipTopic">${subject}</span><b class="clipHeading">사용 방법과 확인 사항</b>`}</td>
+  <td class="why">${details}</td>
   <td class="watch">
     ${action}
     <small class="clipInfo" role="status" hidden></small>

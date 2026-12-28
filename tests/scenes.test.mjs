@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { videoScenes, sceneTime } from '../src/scenes.mjs';
+import { videoScenes, sceneTime, shortSummary } from '../src/scenes.mjs';
 
 const cue = at=>({at,title:'장면 '+at,poster:'frame-'+at+'.jpg'});
 const reviewed = (seconds, times, file)=>videoScenes(
@@ -14,6 +14,16 @@ const reviewed = (seconds, times, file)=>videoScenes(
 test('clips under one minute never get scene links', ()=>{
   assert.deepEqual(reviewed(59.99,[0,12],'short.mp4'),[]);
   assert.deepEqual(videoScenes({seconds:44.5},'short.mp4'),[]);
+});
+
+test('short clips use a single paragraph of three to five sentences', ()=>{
+  const summary = '화면을 연다. 설정을 선택한다. 표시를 확인한다.';
+  assert.equal(shortSummary({description:summary.replaceAll('. ','.\n')}),summary);
+  const five = summary+' 메뉴를 닫는다. 변경 사항을 확인한다.';
+  assert.equal(shortSummary({description:five}),five);
+  for (const description of [undefined, '', '화면을 연다. 메뉴를 닫는다.', five+' 다시 연다.']) {
+    assert.throws(()=>shortSummary({description}),/3~5문장/);
+  }
 });
 
 test('the one-minute boundary accepts reviewed cues and preserves playback times', ()=>{

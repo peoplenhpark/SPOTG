@@ -113,7 +113,6 @@ function update(tokens=searchTokens()){
   const filtered=!!(tokens.length||cat.value||ch.value);
   $('catalogTable').classList.toggle('mixed',mixed);
   $('sourceColumn').textContent=visibleClips ? (visibleClips===count?'주제 · 채널':'위치 · 주제') : '버튼 위치 · 메뉴';
-  $('detailColumn').textContent=visibleClips ? (visibleClips===count?'영상 내용':'설명 · 영상 내용') : '사용 방법과 확인 사항';
   $('chapterFilter').hidden=operations;
   $('filters').hidden = operations && !mixed && cat.options.length===2;
   $('unfilled').hidden = !operations || filtered || !$('unfilled').querySelector('li');

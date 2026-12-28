@@ -47,6 +47,7 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.055em;line-height:1.28}
 .localClip{font-size:13px;font-weight:700;gap:5px;border-radius:10px;border:1px solid #bddad5;min-width:94px;margin-top:6px}
 .localClip svg{width:16px;height:16px}
 .clipInfo{display:block;color:var(--dim);font-size:12px;line-height:1.5;margin-top:6px}
+.clipHeading{display:none}
 .scenes{margin-top:14px;text-align:left}
 .scenes>b{display:block;font-size:13px;color:var(--teal);margin-bottom:8px}
 .sceneGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:12px 10px}
@@ -205,6 +206,8 @@ body:has(dialog[open]){overflow:hidden}
   td.star:last-child{grid-column:2;grid-row:1;align-self:start;justify-self:end;width:44px;margin:-6px -8px 0 0;padding:0}
   .how,.why{grid-column:1/-1}
   .how{font-size:14px;color:#146962;font-weight:600;margin:10px 0 5px;line-height:1.55}
+  .clipTopic{display:none}
+  .clipHeading{display:inline}
   .why{font-size:16px;line-height:1.65;color:#33494d}
   .watch{grid-column:1/-1;padding:10px 0 0;margin-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #e9eeee;gap:5px}
   .watch .manual{width:auto;margin:0;font-size:14px;min-height:46px;padding:0 10px;box-shadow:inset 0 0 0 1px #bddad5;border-radius:11px}
