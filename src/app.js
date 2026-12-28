@@ -120,7 +120,7 @@ function update(tokens=searchTokens()){
   $('clipHelp').hidden = !visibleClips || !web;
   $('clipHelp').textContent = [
     visibleBundled ? '‘오프라인 저장됨’이 표시되면 인터넷 없이 재생할 수 있습니다.' : '',
-    visibleClips>visibleBundled ? 'YouTube 쇼츠는 인터넷이 필요합니다. ‘파일 추가’로 선택한 영상은 이 기기에만 저장됩니다.' : ''
+    visibleClips>visibleBundled ? 'YouTube는 인터넷이 필요합니다. ‘파일 추가’로 선택한 영상은 이 기기에만 저장됩니다.' : ''
   ].filter(Boolean).join(' ');
   $('toggleGroups').hidden = filtered || tab==='saved';
   $('hint').hidden = !$('toggleGroups').hidden || visibleClips>0;

@@ -3,6 +3,7 @@ import { join, resolve, sep, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { videoScenes, sceneTime } from './src/scenes.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const read = path => readFileSync(join(root, 'src', path), 'utf8').replaceAll('\r\n','\n');
@@ -103,6 +104,11 @@ function mediaPath(name,pattern) {
   assert(realpathSync(file)===file && statSync(file).isFile() && statSync(file).size>0, path);
   return path;
 }
+function posterPath(name) {
+  const path = mediaPath(name,/^[a-zA-Z0-9_-]+\.(png|webp|jpg)$/);
+  posters.add(path);
+  return path;
+}
 for (const {id,name,items=[]} of operations) {
   assert(/^[a-z]+$/.test(id) && name && !(id in categories) && !(id in operationNames),id);
   operationNames[id] = name;
@@ -112,7 +118,7 @@ for (const {id,name,items=[]} of operations) {
     assert(key && !clips.has(key),key);
     clips.add(key);
     // Only publish explicitly listed videos. Never scan the user's local library for media.
-    if (item.poster) posters.add(mediaPath(item.poster,/^[a-zA-Z0-9_-]+\.(png|webp|jpg)$/));
+    if (item.poster) posterPath(item.poster);
     if (item.file) {
       assert(item.id && /^[a-z0-9-]+$/.test(item.id) && !item.video && item.topic && item.description);
       const path = mediaPath(item.file,/^[a-zA-Z0-9_-]+\.(mp4|webm)$/);
@@ -123,22 +129,38 @@ for (const {id,name,items=[]} of operations) {
     }
   }
 }
-function clipHTML({id,video,title,original,description,topic,channel,seconds,aliases,poster},category) {
+function sceneHTML(item,file) {
+  const frames = videoScenes(item,file && join(root,file),posterPath);
+  if (!frames.length) return '';
+  const controls = frames.map(({at,title,image})=>{
+    const time = sceneTime(at);
+    const attrs = `class="scene" data-start="${at}" aria-label="${esc(item.title)} · ${esc(title)} · ${time}부터 재생"`;
+    const frame = `<span class="sceneFrame"><img loading="lazy" alt="" src="${image}"><span>${icon('play')}${time}</span></span><span class="sceneTitle">${esc(title)}</span>`;
+    return file ? `<button type="button" ${attrs}>${frame}</button>`
+      : `<a ${attrs} ${blank} href="https://www.youtube.com/watch?v=${item.video}&amp;t=${at}s">${frame}</a>`;
+  });
+  return `<div class="scenes" role="group" aria-label="주요 장면"><b>주요 장면</b><div class="sceneGrid">${controls.join('')}</div></div>`;
+}
+function clipHTML(item,category) {
+  const {id,video,title,original,description,topic,channel,seconds,aliases,poster} = item;
   const key = id ?? video;
   const file = bundled.get(key);
-  const format = file ? extname(file).slice(1).toUpperCase() : 'YouTube Shorts';
+  const long = seconds>=60;
+  const format = file ? extname(file).slice(1).toUpperCase() : long?'YouTube':'YouTube Shorts';
+  const length = long ? sceneTime(seconds) : seconds+'초';
+  const watch = long ? 'watch?v='+video : 'shorts/'+video;
   // A single still shares the playback control. It never sets a playback time.
-  const label = icon('play')+(file?'영상 재생':'쇼츠 보기');
+  const label = icon('play')+(long?'처음부터':file?'영상 재생':'쇼츠 보기');
   const preview = poster ? `<img class="clipCover" src="./media/${poster}" alt="" loading="lazy"><span class="clipPlay">${label}</span>` : label;
   const action = file
-    ? `<button class="seek bundledClip" data-file="${file}" type="button" aria-label="${esc(title)} 영상 재생" hidden>${preview}</button>`
-    : `<a class="seek" ${blank} href="https://www.youtube.com/shorts/${video}" aria-label="${esc(title)} 유튜브 쇼츠 보기">${preview}</a>
+    ? `<button class="seek bundledClip" data-file="${file}" type="button" aria-label="${esc(title)} ${long?'처음부터 재생':'영상 재생'}" hidden>${preview}</button>`
+    : `<a class="seek" ${blank} href="https://www.youtube.com/${watch}" aria-label="${esc(title)} 유튜브 ${long?'처음부터 재생':'쇼츠 보기'}">${preview}</a>
     <button class="localClip" type="button" hidden>${icon('folder')}<span>파일 추가</span></button>`;
   return `
 <tr data-operation="${key}" data-category="${category}" data-keywords="${esc(aliases||'')}">
-  <td class="what"><small>${format} · ${seconds}초</small><strong>${esc(title)}</strong></td>
+  <td class="what"><small>${format} · ${length}</small><strong>${esc(title)}</strong></td>
   <td class="how">${esc(topic ?? channel)}</td>
-  <td class="why">${esc(description ?? original)}</td>
+  <td class="why">${esc(description ?? original)}${sceneHTML(item,file)}</td>
   <td class="watch">
     ${action}
     <small class="clipInfo" role="status" hidden></small>

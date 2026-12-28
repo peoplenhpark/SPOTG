@@ -4,13 +4,18 @@
   let selection, playing;
   const types = {mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
 
-  function playVideo(clip,record,personal) {
+  function playVideo(clip,record,personal,start=0) {
+    // A previous close event may still be queued when the next frame is tapped.
+    if (dialog.open) return;
+    if (player.hasAttribute('src')) releaseVideo();
     playing = personal ? clip : null;
     $('clipTitle').textContent = clip.title;
     $('clipSource').textContent = personal ? '이 기기에 저장된 영상' : '차량 운용 · '+guide.operationNames[clip.category];
     $('removeClip').hidden = !personal;
     player.onerror = ()=>{ $('clipTitle').textContent = '이 기기에서 영상을 재생할 수 없습니다.'; };
     player.src = URL.createObjectURL(record.blob);
+    // Set the initial playback position before play(), including on touch devices.
+    if (start>0) player.currentTime = start;
     $('exportClip').href = player.src;
     $('exportClip').download = record.name;
     dialog.showModal();
@@ -37,7 +42,8 @@
       navigator.serviceWorker.addEventListener('controllerchange',checkCache);
       navigator.serviceWorker.ready.then(checkCache);
     } else status('이 브라우저에서는 온라인으로만 재생됩니다.');
-    button.onclick = async ()=>{
+    const open = async start=>{
+      if (button.disabled || dialog.open) return;
       button.disabled = true;
       try {
         let blob;
@@ -50,10 +56,12 @@
           if (!response.ok) throw Error();
           blob = await response.blob();
         }
-        if (!dialog.open) playVideo(clip,{blob,name:clip.title+'.'+ext},false);
+        if (!dialog.open) playVideo(clip,{blob,name:clip.title+'.'+ext},false,start);
       } catch { status('영상을 열 수 없습니다. 인터넷에 연결한 뒤 다시 시도하세요.'); }
       finally { button.disabled = false; }
     };
+    button.onclick = ()=>open(0);
+    for (const scene of clip.scenes) scene.onclick = ()=>open(Number(scene.dataset.start));
   }
 
   function checkVideo(file) {
@@ -90,12 +98,18 @@
   for (const {el,id,area,category} of entries) {
     if (area!=='operations') continue;
     const clip = {slot:'video:'+id, category, title:el.querySelector('strong').textContent,
+      scenes:el.querySelectorAll('.scene'),
       bundled:el.querySelector('.bundledClip'),button:el.querySelector('button.localClip'),info:el.querySelector('.clipInfo')};
     if (clip.bundled) {
       setupBundled(clip,el.dataset.operation);
       continue;
     }
     if (!web) continue;
+    for (const scene of clip.scenes) scene.onclick = event=>{
+      if (!clip.record) return; // Use the timestamped YouTube link.
+      event.preventDefault();
+      playVideo(clip,clip.record,true,Number(scene.dataset.start));
+    };
     libraryStore('read',null,clip.slot).then(record=>{
       clip.record = record;
       display(clip);
@@ -135,7 +149,8 @@
     } catch { display(clip,'저장 공간과 브라우저 설정을 확인한 뒤 다시 시도하세요.'); }
   }
   $('closeClip').onclick = ()=>dialog.close();
-  dialog.onclose = ()=>{
+  dialog.onclose = ()=>{ if (!dialog.open) releaseVideo(); };
+  function releaseVideo() {
     player.onerror = null;
     player.pause();
     URL.revokeObjectURL(player.src);
@@ -143,7 +158,7 @@
     player.load();
     $('exportClip').removeAttribute('href');
     playing = null;
-  };
+  }
   $('removeClip').onclick = async ()=>{
     const clip = playing;
     if (!clip || !confirm('이 기기에 저장한 영상 사본을 삭제할까요? 원본 파일과 유튜브 링크는 유지됩니다.')) return;
