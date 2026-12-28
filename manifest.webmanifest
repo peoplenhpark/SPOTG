@@ -2,7 +2,7 @@
   "id": "./",
   "name": "SPOTG · 스포티지 차량 가이드",
   "short_name": "SPOTG",
-  "description": "스포티지 기능 검색, 즐겨찾기와 내 차량 서류를 오프라인에서도 확인하세요.",
+  "description": "스포티지 차량 기능과 운용 자료를 검색하고 즐겨찾기와 저장한 자료를 오프라인에서도 확인하세요.",
   "lang": "ko",
   "scope": "./",
   "start_url": "./",
@@ -15,6 +15,7 @@
     { "src": "./icons/car-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "차량 운용", "url": "./#operations" },
     { "name": "참고자료", "url": "./#refs" },
     { "name": "즐겨찾기", "url": "./#saved" }
   ]

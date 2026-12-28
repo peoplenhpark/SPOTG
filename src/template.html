@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#113c3c">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src 'self' https://ownersmanual.kia.com; worker-src 'self'; font-src 'self' blob: data:; manifest-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src 'self' https://ownersmanual.kia.com; worker-src 'self'; font-src 'self' blob: data:; manifest-src 'self'; img-src 'self' blob: data:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <!-- WEB HEAD -->
   <title>SPOTG · 더 뉴 스포티지 %%EDITION%%</title>
   <style>/* STYLES */</style>
-  <noscript><style>nav,.controls,#quick,.star,#hint,thead th:last-child{display:none!important}</style></noscript>
+  <noscript><style>nav,.controls,#sections,#quick,.star,#hint,thead th:last-child{display:none!important}</style></noscript>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -50,26 +50,37 @@
       <a class="original" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=UCBLeKH_OnA"><svg class="ico"><use href="#play"/></svg>원본 영상 <b>55:17</b></a>
     </div>
     <noscript>항목별 영상 링크는 아래 표에서 열 수 있습니다. 검색·즐겨찾기와 개인 자료 열기는 스크립트가 실행되는 웹 브라우저에서 이용하세요.</noscript>
+    <div id="sections" role="group" aria-label="자료 구분">
+      <a href="#guide" data-section="guide" aria-current="page">차량 기능 <span aria-hidden="true">%%FEATURE_COUNT%%</span></a>
+      <a href="#operations" data-section="operations">차량 운용 <span aria-hidden="true">%%CLIP_COUNT%%</span></a>
+    </div>
     <div class="controls">
       <div class="search"><svg class="ico"><use href="#find"/></svg>
-        <input id="query" type="search" autocomplete="off" enterkeyhint="search" aria-label="기능이나 증상 검색" placeholder="기능, 버튼, 증상 검색" maxlength="100">
+        <input id="query" type="search" autocomplete="off" enterkeyhint="search" aria-label="차량 기능과 운용 통합 검색" placeholder="차량 기능·운용 통합 검색" maxlength="100">
         <button id="erase" aria-label="검색어 지우기" hidden><svg class="ico"><use href="#close"/></svg></button>
       </div>
-      <div class="filters">
+      <div class="filters" id="filters">
         <label><select id="category" aria-label="기능 분류"><option value="">전체 분류</option></select><svg class="ico"><use href="#down"/></svg></label>
-        <label><select id="chapter" aria-label="영상 챕터"><option value="">전체 챕터</option></select><svg class="ico"><use href="#down"/></svg></label>
+        <label id="chapterFilter"><select id="chapter" aria-label="영상 챕터"><option value="">전체 챕터</option></select><svg class="ico"><use href="#down"/></svg></label>
       </div>
     </div>
     <div id="quick" aria-label="바로 찾기"><span>바로 찾기</span><button>방전</button><button>김서림</button><button>세차</button><button>디지털 키</button></div>
     <div class="summary"><h2 id="result" aria-live="polite">기능별 목록</h2><button id="reset" hidden>필터 초기화</button><span id="hint">시간을 누르면 해당 장면이 열립니다</span><button type="button" id="toggleGroups" hidden aria-controls="catalogTable">모두 펼치기</button></div>
+    <div class="listing">
     <div class="sheet">
-      <table id="catalogTable" aria-label="분류별 차량 기능과 사용법">
-        <thead><tr><th scope="col">항목</th><th scope="col">버튼 위치 · 메뉴</th><th scope="col">사용 방법과 확인 사항</th><th scope="col">영상 · 설명서</th><th scope="col"><svg class="ico" role="img" aria-label="즐겨찾기"><use href="#bookmark"/></svg></th></tr></thead>
+      <table id="catalogTable" aria-label="차량 기능과 운용 자료">
+        <thead><tr><th scope="col">항목</th><th scope="col" id="sourceColumn">버튼 위치 · 메뉴</th><th scope="col" id="detailColumn">사용 방법과 확인 사항</th><th scope="col">영상 · 설명서</th><th scope="col"><svg class="ico" role="img" aria-label="즐겨찾기"><use href="#bookmark"/></svg></th></tr></thead>
 <!-- ROWS -->
       </table>
     </div>
     <div id="empty" hidden><h2></h2><p></p><button></button></div>
+    <p id="clipHelp" class="note" hidden><b>쇼츠 보기</b>는 인터넷 연결이 필요합니다. <b>파일 추가</b>로 저장한 영상은 이 기기에서만 오프라인으로 볼 수 있습니다. 원본은 따로 보관하세요.</p>
+    <section id="unfilled" hidden aria-labelledby="unfilledTitle">
+      <h2 id="unfilledTitle">자료가 없는 운용 분류</h2>
+      <ul><!-- EMPTY GROUPS --></ul>
+    </section>
     <p class="note">영상의 시연 차량과 실제 차량의 연식·옵션·소프트웨어가 다를 수 있습니다. 운전 중에는 화면을 조작하지 마세요. <a href="#refs">영상 및 기아 설명서 보기</a></p>
+    </div>
   </section>
   <section id="references" hidden aria-labelledby="refTitle">
     <div class="headline"><div><h1 id="refTitle">참고자료</h1><p id="guideStatus" role="status">차량 서류와 기능별 설명서</p></div></div>
@@ -116,6 +127,12 @@
     <p class="note">차량 설명서는 2026년형 스포티지 HEV, ccNC 설명서는 기아 인포테인먼트 기준입니다. ‘관성 주행 안내 시점’은 2023년형 자료를 참고용으로 연결했습니다. 실제 차량의 연식과 사양에 맞는 설명서를 우선하세요. 일부 영상은 설명 시작 직전부터 재생됩니다.</p>
   </section>
 </main>
+<input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.m4v,.mov,.webm" id="clipFile" hidden>
+<dialog id="clipReader" aria-labelledby="clipTitle">
+  <div class="toolbar"><h2 id="clipTitle"></h2><button id="closeClip" type="button" aria-label="영상 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
+  <video id="clipPlayer" controls playsinline preload="metadata"></video>
+  <div class="readerFooter"><span>이 기기에 저장된 영상</span><a id="exportClip" download>파일 저장</a><button id="removeClip" type="button">저장본 삭제</button></div>
+</dialog>
 <dialog id="reader" aria-labelledby="readerTitle">
   <div class="toolbar"><h2 id="readerTitle"></h2><button id="closeReader" type="button" aria-label="설명서 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
   <div id="bookContent" tabindex="0"></div>
@@ -145,7 +162,7 @@
     <p id="setupStatus" role="status"></p>
     <p>차량 서류는 설치한 앱의 참고자료에서 한 번 저장하세요. 서류가 보이지 않으면 서류용 링크를 붙여넣어 연결할 수 있습니다.</p>
     <button type="button" class="seek" id="manageDocs">참고자료로 이동</button>
-    <p class="fine">참고자료에서 사용설명서 PDF와 항목별 본문도 저장할 수 있습니다. 영상과 외부 웹사이트는 인터넷이 필요합니다.</p>
+    <p class="fine">참고자료에서 사용설명서 PDF와 항목별 본문도 저장할 수 있습니다. YouTube와 외부 웹사이트는 인터넷이 필요합니다.</p>
   </div>
 </dialog>
 <dialog id="viewer" aria-labelledby="fileTitle">
@@ -159,6 +176,7 @@
 const guide = /* DATA */;
 /* APP */
 /* OFFLINE */
+/* CLIPS */
 /* MANUALS */
 changeTab();
 </script>

@@ -12,6 +12,9 @@
 !icons/car-maskable.png
 *.info.json
 *.mp4
+*.m4v
+*.webm
+*.mov
 *.zip
 .DS_Store
 Thumbs.db

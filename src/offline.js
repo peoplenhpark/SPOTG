@@ -38,7 +38,7 @@ async function prepareShell() {
     ]);
     if (ready.scope !== new URL('./',location.href).href) throw Error();
     shellReady = true;
-    shellStatus('기능 가이드 ' + entries.length + '개 · 오프라인 사용 가능');
+    shellStatus('차량 기능 '+featureCount+'개 · 차량 운용 '+clipCount+'개 · 목록 오프라인 사용 가능');
     updateInstall();
   } catch {
     shellStatus('가이드 저장을 확인하지 못했습니다. 연결 후 다시 열어 주세요.');
@@ -212,7 +212,7 @@ $('retry').onclick = () => showSharedFiles(activeCode);
 $('connectDocs').onclick = () => {
   try {
     const link = new URL($('docLink').value.trim());
-    const match = /^#(?:guide|saved|refs)\/([\w-]{43})$/.exec(link.hash);
+    const match = /^#(?:guide|operations|saved|refs)\/([\w-]{43})$/.exec(link.hash);
     if (!match || link.origin !== location.origin || !['./','./index.html'].some(p=>new URL(p,location.href).pathname === link.pathname)) throw Error();
     $('docLink').value = '';
     // Import only the fragment in memory. Never navigate to pasted input.

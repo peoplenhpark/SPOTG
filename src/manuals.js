@@ -59,7 +59,7 @@ if (web) {
     $('bookState').textContent = busy ? '저장 중' : full ? '오프라인 저장됨' :
       books.pdf || count ? '일부 저장됨' : '온라인';
     $('bookInfo').textContent = message || (full
-      ? entries.length+'개 항목의 기아 설명서 본문과 PDF, 주요 ccNC 화면을 저장했습니다. 기능별 PDF 쪽수를 누르면 그림과 도표가 열립니다. 영상과 Apple 지원은 인터넷이 필요합니다.'
+      ? featureCount+'개 기능의 기아 설명서 본문과 PDF, 주요 ccNC 화면을 저장했습니다. 기능별 PDF 쪽수를 누르면 그림과 도표가 열립니다. YouTube와 Apple 지원은 인터넷이 필요합니다.'
       : count || books.pdf ? (books.pdf ? 'PDF 저장됨' : 'PDF 미저장')+' · 본문 '+count+' / '+topics.length+'편 · ccNC 그림 '+pictures+' / '+images.length+'장. 연결 후 나머지를 받을 수 있습니다.'
       : 'PDF와 항목별 기아 설명서 본문, 주요 ccNC 화면을 이 기기에 저장합니다. 약 15 MB를 받는 동안 이 화면을 열어 두세요.');
     $('bookProgress').hidden = !busy;

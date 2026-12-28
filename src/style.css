@@ -30,6 +30,27 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.055em;line-height:1.28}
 .original{flex:none;gap:7px;color:var(--teal);height:44px;padding:0 14px;font-size:14px;font-weight:700;border:1px solid #c6d9d6;background:#fff;border-radius:12px}
 .original b{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
 .original .ico{width:16px;height:16px}
+#sections{display:flex;align-items:stretch;border-radius:14px;background:#e2edeb;padding:4px;margin:0 0 5px;max-width:480px;gap:4px}
+#sections a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--dim);font-size:15px;font-weight:700;min-height:44px;border-radius:11px}
+#sections a[aria-current]{color:white;background:var(--pine);box-shadow:0 2px 4px #123a3c15}
+#sections span{font-size:12px;line-height:20px;min-width:20px;padding:0 6px;border-radius:7px;background:#ffffffb5;color:var(--teal);font-variant-numeric:tabular-nums}
+#sections a[aria-current] span{background:#ffffff1c;color:var(--lime)}
+.areaName{display:none}
+.mixed .areaName{display:inline;color:var(--teal);font-size:12px;font-weight:600}
+#unfilled{padding:18px 0 0;margin-top:22px;border-top:1px solid var(--line)}
+#unfilled h2{color:var(--dim);font-size:14px}
+#unfilled ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));padding:0;margin:12px 0 0;gap:8px}
+#unfilled li{display:flex;align-items:center;gap:7px;font-size:14px;color:#536970;min-height:39px}
+#unfilled li span{font-size:12px;font-weight:700;color:#53706e;padding:2px 6px;border-radius:6px;background:#e8efee}
+#clipHelp{font-size:13px;line-height:1.7;margin-top:16px}
+.localClip,#closeClip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--teal)}
+.localClip{font-size:13px;font-weight:700;gap:5px;border-radius:10px;border:1px solid #bddad5;min-width:94px;margin-top:6px}
+.localClip svg{width:16px;height:16px}
+.clipInfo{display:block;color:var(--dim);font-size:12px;line-height:1.5;margin-top:6px}
+#clipReader{max-width:min(100vw,540px)}
+#clipPlayer{background:#0b191b;flex:1;min-height:0;width:100%;object-fit:contain}
+#closeClip{width:44px}
+#removeClip{min-height:44px;color:#9a3f2d;font-size:14px;font-weight:650}
 .controls{display:flex;gap:12px;background:var(--ground);padding:8px 0}
 .search,.filters label{background:white;border:1px solid #cbd9d9;min-height:50px;border-radius:12px;position:relative}
 .search{flex:1;min-width:0;color:var(--teal);gap:11px;padding-left:16px;border-color:#80aaa4}
@@ -134,6 +155,12 @@ body:has(dialog[open]){overflow:hidden}
   .original{position:absolute;right:0;top:15px;gap:4px;padding:0 10px;font-size:13px;border-radius:12px}
   .original b{display:none}
   .controls{flex-direction:column;padding:8px 0 6px;gap:8px}
+  #sections{max-width:none}
+  #unfilled ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5px}
+  #unfilled li{font-size:13px}
+  .mixed .divider button{gap:6px;padding-inline:10px;font-size:15px;flex-wrap:wrap}
+  .operation .watch .seek,.operation .localClip{flex:1;min-height:46px;padding:0 4px;margin:0;font-size:14px}
+  .operation .clipInfo{width:100%;margin-top:2px}
   .filters{width:100%;gap:8px}
   .filters label,.filters select{min-height:44px;font-size:16px}
   .filters label:last-child{flex:1.25}
@@ -244,12 +271,14 @@ body:has(dialog[open]){overflow:hidden}
 .groupCount{color:var(--teal);font-size:13px;font-weight:600}
 .divider .ico{margin-left:auto;transform:rotate(180deg)}
 @media screen{
+  /* Leave room to align the open group even when there is only one clip. */
+  .onOperations:has(.operation:not([hidden],.folded)) .listing{min-height:calc(100vh + 56px);min-height:calc(100dvh + 56px)}
   /* A sticky table row can extend past its own tbody on desktop. */
   .group:not(.folded){clip-path:inset(0)}
   .group:not(.folded)>.divider{position:sticky;top:0;z-index:2;background:var(--ground);box-shadow:0 3px 6px #153b3d0a}
 }
 .folded .ico{transform:none}
-.group.folded tr[data-time]{display:none}
+.group.folded tr:not(.divider){display:none}
 .divider button:focus-visible{outline-offset:-3px}
 #appMenu,#closeSetup,.primary,.subtle{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;font-weight:700;border-radius:12px;font-size:14px;padding:0 14px}
 #appMenu{color:var(--lime);box-shadow:inset 0 0 0 1px #bcf07259}

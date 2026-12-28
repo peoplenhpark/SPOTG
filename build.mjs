@@ -48,6 +48,7 @@ assert.equal(chapters.length, 20);
 assert.equal(new Set(rows.map(r=>r.ch)).size, chapters.length);
 const template = read('template.html').replace('/* STYLES */',()=>read('style.css'))
   .replace('/* APP */',()=>read('app.js')).replace('/* OFFLINE */',()=>read('offline.js'))
+  .replace('/* CLIPS */',()=>read('clips.js'))
   .replace('/* MANUALS */',()=>read('manuals.js').replace('/* PAGE VIEWER */',()=>read('page-viewer.js')));
 const esc = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icon = id => '<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -93,13 +94,45 @@ function rowHTML({sec,cat,title,detail,time,path,manual,extra,ch,pdf}) {
 const groups=Object.entries(categories).map(([id,name])=>({id,name,items:rows.filter(r=>r.cat===id)}));
 const displayRows=groups.flatMap(g=>g.items);
 assert.equal(displayRows.length,rows.length);
-const body=groups.map(({id,name,items},i)=>`
-<tbody class="group" data-group="${id}">
+const operations = JSON.parse(read('operations.json'));
+const operationNames = {}, clips = new Set();
+for (const {id,name,items=[]} of operations) {
+  assert(/^[a-z]+$/.test(id) && name && !(id in categories) && !(id in operationNames),id);
+  operationNames[id] = name;
+  for (const item of items) {
+    assert(/^[a-zA-Z0-9_-]{11}$/.test(item.video) && !clips.has(item.video),item.video);
+    assert(item.title && item.original && item.channel && Number.isInteger(item.seconds) && item.seconds>0);
+    clips.add(item.video);
+  }
+}
+function clipHTML({video,title,original,channel,seconds,aliases},id) {
+  return `
+<tr data-operation="${video}" data-category="${id}" data-keywords="${esc(aliases||'')}">
+  <td class="what"><small>YouTube Shorts · ${seconds}초</small><strong>${esc(title)}</strong></td>
+  <td class="how">${esc(channel)}</td>
+  <td class="why">${esc(original)}</td>
+  <td class="watch">
+    <a class="seek" ${blank} href="https://www.youtube.com/shorts/${video}" aria-label="${esc(title)} 유튜브 쇼츠 보기">${icon('play')}쇼츠 보기</a>
+    <button class="localClip" type="button" hidden>${icon('folder')}<span>파일 추가</span></button>
+    <small class="clipInfo" role="status" hidden></small>
+  </td>
+  <td class="star"><button class="save" aria-label="${esc(title)} 즐겨찾기" aria-pressed="false">${icon('bookmark')}</button></td>
+</tr>`;
+}
+function renderGroup({id,name,items},i,operation=false) {
+  if (!items?.length) return '';
+  return `
+<tbody class="group${operation?' operation':''}" data-group="${id}">
   <tr class="divider"><th scope="rowgroup" colspan="5">
-    <button type="button" aria-expanded="true"><span class="number">${String(i+1).padStart(2,'0')}</span>${name}<span class="groupCount">${items.length}개</span>${icon('down')}</button>
+    <button type="button" aria-expanded="true"><span class="number">${String(i+1).padStart(2,'0')}</span><span class="areaName">${operation?'차량 운용':'차량 기능'}</span>${esc(name)}<span class="groupCount">${items.length}개</span>${icon('down')}</button>
   </th></tr>
-${items.map(rowHTML).join('')}
-</tbody>`).join('');
+${items.map(item=>operation ? clipHTML(item,id) : rowHTML(item)).join('')}
+</tbody>`;
+}
+const body = groups.map((group,i)=>renderGroup(group,i)).join('') +
+  operations.map((group,i)=>renderGroup(group,i,true)).join('');
+const unfilled = operations.map(({name,items},i)=>items?.length ? '' :
+  '<li><span>'+String(i+1).padStart(2,'0')+'</span>'+esc(name)+'</li>').join('');
 const webHead=`<link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./icons/car-192.png">
   <link rel="apple-touch-icon" href="./icons/car-180.png">
@@ -107,15 +140,17 @@ const webHead=`<link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SPOTG">`;
 function build(target, files) {
-  const json = JSON.stringify({categories,chapters,aliases:displayRows.map(r=>r.aliases),files:files.map(({base64,...f})=>f)}).replaceAll('<','\\u003c');
+  const json = JSON.stringify({categories,operationNames,chapters,aliases:displayRows.map(r=>r.aliases),files:files.map(({base64,...f})=>f)}).replaceAll('<','\\u003c');
   const html = template.replace('/* DATA */',()=>json).replace('<!-- ROWS -->',()=>body)
+    .replace('<!-- EMPTY GROUPS -->',()=>unfilled)
+    .replace('%%FEATURE_COUNT%%',rows.length).replace('%%CLIP_COUNT%%',clips.size)
     .replace('<!-- WEB HEAD -->',files.length?'':webHead)
     .replace('<!-- FILES -->',()=>files.map((f,i)=>'<script type="application/octet-stream" id="asset'+i+'">'+f.base64+'</script>').join(''))
     .replaceAll('%%EDITION%%', files.length ? '개인용' : '가이드');
   assert(html.includes('const guide = {'));
   if (existsSync(target) && (!/^<!doctype html>\r?\n<!-- SPOTG/.test(readFileSync(target,'utf8')) || realpathSync(target).toLowerCase()!==resolve(target).toLowerCase())) throw Error('다른 파일과 이름이 겹칩니다. '+target);
   writeFileSync(target, html);
-  console.log(target, chapters.length, 'chapters,', rows.length, 'links,', files.length, 'documents');
+  console.log(target, chapters.length, 'chapters,', rows.length, 'features,', clips.size, 'shorts,', files.length, 'documents');
 }
 build(join(root, 'index.html'), []);
 // A change to the app shell or worker must trigger a new cache, even for a data-only edit.

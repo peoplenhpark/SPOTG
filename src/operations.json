@@ -1,0 +1,23 @@
+[
+  {
+    "id": "parking",
+    "name": "주차 기술",
+    "items": [
+      {
+        "video": "8jrZi4AEZX0",
+        "title": "후진 주차",
+        "original": "보고 똑같이 따라하면 쉬워지는 후진 주차",
+        "channel": "메가잇슈",
+        "seconds": 14,
+        "aliases": "후진주차 후방주차 주차장 주차꿀팁 주차 방법 후진 주차 요령 쇼츠"
+      }
+    ]
+  },
+  { "id": "driving", "name": "주행 기술" },
+  { "id": "economy", "name": "연비·경제 운전" },
+  { "id": "safety", "name": "안전·방어 운전" },
+  { "id": "emergency", "name": "비상 상황 대처" },
+  { "id": "care", "name": "세차·외관 관리" },
+  { "id": "maintenance", "name": "정비·소모품 관리" },
+  { "id": "seasonal", "name": "계절별 차량 관리" }
+]

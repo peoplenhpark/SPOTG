@@ -8,7 +8,8 @@ let saved = new Set();
 try { saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); } catch {}
 let tab = '', noticeTimer;
 const groups = Array.from($('catalogTable').tBodies, el=>({
-  el, button:el.querySelector('.divider button'), count:el.querySelector('.groupCount')
+  el, button:el.querySelector('.divider button'), count:el.querySelector('.groupCount'),
+  rows:[...el.querySelectorAll('tr[data-time],tr[data-operation]')]
 }));
 const controls = $('catalog').querySelector('.controls');
 function setExpanded(group, expanded) {
@@ -16,7 +17,7 @@ function setExpanded(group, expanded) {
   group.el.classList.toggle('folded',!expanded);
 }
 function updateToggle() {
-  const allOpen = groups.every(group=>!group.el.classList.contains('folded'));
+  const allOpen = groups.every(group=>group.el.hidden || !group.el.classList.contains('folded'));
   $('toggleGroups').textContent = allOpen ? '모두 접기' : '모두 펼치기';
   const collapsed = groups.every(group=>group.el.hidden || group.el.classList.contains('folded'));
   $('catalogTable').classList.toggle('collapsed',collapsed);
@@ -26,7 +27,7 @@ function showFirstGroup() {
   groups.find(group=>!group.el.hidden)?.el.scrollIntoView({block:'start'});
 }
 $('toggleGroups').onclick=()=>{
-  const expand = groups.some(group=>group.el.classList.contains('folded'));
+  const expand = groups.some(group=>!group.el.hidden && group.el.classList.contains('folded'));
   for (const group of groups) setExpanded(group,expand);
   updateToggle();
   if (expand) showFirstGroup();
@@ -45,15 +46,36 @@ for(const group of groups) {
     else group.el.scrollIntoView({block:'nearest'});
   };
 }
-const entries = Array.from($('catalogTable').querySelectorAll('tr[data-time]'), (el,i)=>{
-  const { time, category, chapter } = el.dataset;
-  const words = [el.textContent, guide.aliases[i], guide.categories[category]];
-  return { el, time, category, chapter, text: normalize(words.join(' ')), button: el.querySelector('.save') };
+const entries = groups.flatMap(group=>group.rows).map((el,i)=>{
+  const { time, operation, category, chapter, keywords } = el.dataset;
+  const area = operation ? 'operations' : 'guide';
+  const id = operation ? 'shorts:'+operation : time;
+  const words = [el.textContent, operation ? keywords : guide.aliases[i],
+    operation ? guide.operationNames[category] : guide.categories[category],
+    operation ? '차량 운용' : '차량 기능'];
+  return {el,id,area,category,chapter,text:normalize(words.join(' ')),button:el.querySelector('.save')};
 });
+const featureCount = entries.filter(row=>row.area==='guide').length;
+const clipCount = entries.length - featureCount;
 // Old bookmarks can refer to entries removed from this edition.
-saved = new Set(entries.filter(row=>saved.has(row.time)).map(row=>row.time));
-for(const [key,name] of Object.entries(guide.categories)) {
-  cat.add(new Option(name,key));
+saved = new Set(entries.filter(row=>saved.has(row.id)).map(row=>row.id));
+const categoryLists = { guide:guide.categories, operations:guide.operationNames };
+function syncCategories(mixed) {
+  const scope = mixed ? 'both' : tab;
+  if (cat.dataset.scope===scope) return;
+  cat.dataset.scope = scope;
+  const selected = cat.value;
+  cat.replaceChildren(new Option('전체 분류',''));
+  for (const [area,names] of Object.entries(categoryLists)) {
+    if (!mixed && area!==tab) continue;
+    const list = document.createElement('optgroup');
+    list.label = area==='guide' ? '차량 기능' : '차량 운용';
+    for (const [key,name] of Object.entries(names)) {
+      if (entries.some(row=>row.category===key)) list.append(new Option(name,key));
+    }
+    cat.append(list);
+  }
+  if ([...cat.options].some(o=>o.value===selected)) cat.value=selected;
 }
 for(const {id,start,title} of guide.chapters) ch.add(new Option(start+'  '+title,String(id)));
 function notice(text){
@@ -62,49 +84,63 @@ function notice(text){
   clearTimeout(noticeTimer);
   noticeTimer=setTimeout(()=>$('toast').hidden=true,2000);
 }
-function update(){
-  const tokens=q.value.trim().split(/\s+/).map(normalize).filter(Boolean);
-  let count = 0;
+function searchTokens(){
+  return q.value.trim().split(/\s+/).map(normalize).filter(Boolean);
+}
+function update(tokens=searchTokens()){
+  const mixed=tab==='saved'||tokens.length>0;
+  const operations=tab==='operations';
+  let count = 0, visibleClips = 0;
   for (const row of entries) {
-    const marked=saved.has(row.time);
+    const marked=saved.has(row.id);
     row.button.setAttribute('aria-pressed',String(marked));
-    const visible=(tab!=='saved'||marked) && (!cat.value || row.category===cat.value)
+    const visible=(mixed || row.area===tab) && (tab!=='saved'||marked) && (!cat.value || row.category===cat.value)
       && (!ch.value || row.chapter===ch.value) && tokens.every(t=>row.text.includes(t));
     row.el.hidden=!visible;
     if(visible) count++;
+    if(visible && row.area==='operations') visibleClips++;
   }
   $('nSaved').textContent=saved.size||'';
   for (const group of groups) {
-    const n=group.el.querySelectorAll('tr[data-time]:not([hidden])').length;
+    const n=group.rows.filter(el=>!el.hidden).length;
     group.el.hidden=!n;
     group.count.textContent=n+'개';
   }
   updateToggle();
   const filtered=!!(tokens.length||cat.value||ch.value);
-  $('toggleGroups').hidden = filtered || tab!=='guide';
-  $('hint').hidden = !$('toggleGroups').hidden;
+  $('catalogTable').classList.toggle('mixed',mixed);
+  $('sourceColumn').textContent=visibleClips ? (visibleClips===count?'채널':'위치 · 출처') : '버튼 위치 · 메뉴';
+  $('detailColumn').textContent=visibleClips ? (visibleClips===count?'영상 제목':'설명 · 영상 제목') : '사용 방법과 확인 사항';
+  $('chapterFilter').hidden=operations;
+  $('filters').hidden = operations && !mixed && cat.options.length===2;
+  $('unfilled').hidden = !operations || filtered || !$('unfilled').querySelector('li');
+  $('clipHelp').hidden = !visibleClips || !web;
+  $('toggleGroups').hidden = filtered || tab==='saved';
+  $('hint').hidden = !$('toggleGroups').hidden || visibleClips>0;
   $('reset').hidden=!filtered;
   $('erase').hidden=!q.value;
-  $('quick').hidden=tab==='saved';
+  $('quick').hidden=tab!=='guide';
   for(const btn of $('quick').querySelectorAll('button')) btn.setAttribute('aria-pressed',String(q.value===btn.textContent));
   for(const sel of [cat,ch]) sel.classList.toggle('active',!!sel.value);
-  $('result').textContent=filtered?'검색 결과':tab==='saved'?'저장한 항목':'전체 항목';
+  $('result').textContent=tokens.length && tab!=='saved'?'통합 검색 결과':filtered?'검색 결과':tab==='saved'?'저장한 항목':'전체 항목';
   const b=document.createElement('b');b.textContent=count;$('result').append(b);
   document.querySelector('.sheet').hidden=!count;
   $('empty').hidden=!!count;
   if (!count) {
     const none=tab==='saved'&&!saved.size;
     $('empty').querySelector('h2').textContent=none?'아직 저장한 항목이 없습니다':'일치하는 항목이 없습니다';
-    $('empty').querySelector('p').textContent=none?'자주 쓰는 항목의 책갈피를 눌러 여기에 모아 보세요.':'검색어를 줄이거나 다른 분류를 선택해 보세요.';
+    $('empty').querySelector('p').textContent=none?'기능이나 운용 자료의 책갈피를 눌러 여기에 모아 보세요.':'검색어를 줄이거나 다른 분류를 선택해 보세요.';
     const btn=$('empty').querySelector('button');
     btn.textContent=none?'기능 찾아보기':'필터 초기화';
     btn.onclick=()=>{if(none) location.hash=$('homeLink').hash; else reset();};
   }
 }
 function refresh(){
-  const expand = tab!=='guide' || !!(q.value.trim() || cat.value || ch.value);
+  const tokens = searchTokens();
+  syncCategories(tab==='saved' || tokens.length>0);
+  const expand = tab==='saved' || !!(tokens.length || cat.value || ch.value);
   for(const group of groups) setExpanded(group,expand);
-  update();
+  update(tokens);
   const top = Math.ceil(heading.getBoundingClientRect().bottom + window.scrollY);
   const narrow = window.matchMedia('(max-width:760px), (max-width:950px) and (max-height:520px)').matches;
   if (narrow && !$('reset').hidden) window.scrollTo(0,top);
@@ -116,20 +152,29 @@ function changeTab(){
   const [selected,fragment='']=location.hash.slice(1).split('/');
   const code=/^[A-Za-z0-9_-]{43}$/.test(fragment) ? fragment : '';
   for(const [a,hash] of internalLinks) a.hash=code ? hash+'/'+code : hash;
-  tab=['saved','refs'].includes(selected)?selected:'guide';
+  tab=['operations','saved','refs'].includes(selected)?selected:'guide';
   document.querySelectorAll('nav a').forEach(a=>{
-    if(a.dataset.tab===tab) a.setAttribute('aria-current','page');
+    if(a.dataset.tab===(tab==='operations'?'guide':tab)) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
+  document.querySelectorAll('#sections a').forEach(a=>{
+    if (a.dataset.section===tab) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  $('sections').hidden=tab==='saved';
+  $('catalog').querySelector('.original').hidden=tab!=='guide';
+  $('catalog').classList.toggle('onOperations',tab==='operations');
+  q.placeholder=tab==='saved'?'즐겨찾기 검색':'차량 기능·운용 통합 검색';
+  q.setAttribute('aria-label',q.placeholder);
   $('references').hidden=tab!=='refs';
   $('catalog').hidden=tab==='refs';
   if(web && tab==='refs') showSharedFiles(code || pastedCode);
   $('title').textContent=tab==='saved'?'즐겨찾기':'더 뉴 스포티지';
-  $('sub').textContent=tab==='saved'?'이 브라우저에 저장한 기능':'1.6 터보 하이브리드 · 시그니처 풀옵션 시연';
+  $('sub').textContent=tab==='saved'?'이 브라우저에 저장한 기능과 운용 자료':tab==='operations'?'주차와 주행부터 차량 관리까지':'1.6 터보 하이브리드 · 시그니처 풀옵션 시연';
   reset();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',changeTab);
-for(const a of document.querySelectorAll('nav a,.logo')) a.onclick=()=>{if(a.hash===location.hash || (!location.hash && a.hash==='#guide'))changeTab();};
+for(const a of document.querySelectorAll('nav a,.logo,#sections a')) a.onclick=()=>{if(a.hash===location.hash || (!location.hash && a.hash==='#guide'))changeTab();};
 q.addEventListener('input',refresh);
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){q.blur();refresh();}});
 $('erase').onclick=()=>{q.value='';refresh();q.focus();};
@@ -145,7 +190,7 @@ $('quick').onclick=e=>{
 $('catalogTable').onclick=e=>{
   const btn=e.target.closest('button.save');
   if(!btn) return;
-  const t=btn.closest('tr').dataset.time;
+  const t=entries.find(row=>row.button===btn).id;
   if(saved.has(t)) saved.delete(t);else saved.add(t);
   let msg=saved.has(t)?'즐겨찾기에 저장했습니다':'즐겨찾기에서 뺐습니다';
   try { localStorage.setItem(storageKey,JSON.stringify([...saved])); }
