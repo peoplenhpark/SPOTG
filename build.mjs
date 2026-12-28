@@ -57,7 +57,8 @@ const blank = 'target="_blank" rel="noopener noreferrer"';
 const video = 'https://www.youtube.com/watch?v=UCBLeKH_OnA';
 const kia = 'https://ownersmanual.kia.com';
 function manualLink(key, title, extraLabel) {
-  const [page, hash] = key.split('#');
+  const [page, hash, heading, ...rest] = key.split('#');
+  assert(!rest.length && (heading === undefined || (heading && hash && /^[A-Z]/.test(page))), key);
   let href, label;
   if (key==='coasting') {
     href = kia+'/full_webhelp/NQ5KH/2023/ko_KR/topics/t00101.html';
@@ -67,13 +68,14 @@ function manualLink(key, title, extraLabel) {
     label = 'Apple 지원';
   } else {
     const vehicle = /^\d+(?:_\d+){1,2}(?:#[a-zA-Z0-9_]+)?$/.test(key);
-    assert(vehicle || /^[A-Z][a-zA-Z_]+(?:#dd?2e\d+)?$/.test(key), '설명서 경로 확인: '+key);
+    assert(vehicle || (/^[A-Z][a-zA-Z_]+$/.test(page) && (hash === undefined || /^dd?2e\d+$/.test(hash))), '설명서 경로 확인: '+key);
     const base = vehicle ? '/full_webhelp/NQ5KH/2026/ko_KR/topics/chapter' : '/ivi/ccNC/AVNT/KOR/Korean/';
     href = kia + base + page + '.html' + (hash ? '#'+hash : '');
     label = vehicle ? '차량 설명서' : 'ccNC 설명서';
   }
   const text = extraLabel ? '관련 설명서 · '+extraLabel : label;
-  return '<a class="'+(extraLabel?'related':'manual')+'" '+blank+' href="'+esc(href)+'" aria-label="'+esc(title+' · '+text)+'">'+esc(text)+icon('arrow')+'</a>';
+  const section = heading ? ' data-heading="'+esc(heading)+'"' : '';
+  return '<a class="'+(extraLabel?'related':'manual')+'" '+blank+' href="'+esc(href)+'"'+section+' aria-label="'+esc(title+' · '+text)+'">'+esc(text)+icon('arrow')+'</a>';
 }
 function rowHTML({sec,cat,title,detail,time,path,manual,extra,ch,pdf}) {
   const [extraLabel,extraKey] = extra ? extra.split(':') : [];

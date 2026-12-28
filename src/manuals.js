@@ -34,7 +34,16 @@ if (web) {
   const pageURL = a => a.href.split('#')[0];
   const links = [...$('catalogTable').querySelectorAll('a.manual,a.related')].filter(a => a.origin === origin);
   const topics = [...new Set(links.map(pageURL))];
-  const ids = url => links.filter(a => pageURL(a) === url && a.hash).map(a => a.hash.slice(1));
+  // ccNC revisions can reuse a previous heading's ID for an unrelated section.
+  function linkedPart(parts, a) {
+    const heading = a.dataset.heading;
+    const id = a.hash.slice(1);
+    if (!id) return;
+    return parts.find(p => p.id === id && (!heading || p.title === heading)) ||
+      (heading && parts.find(p => p.title === heading));
+  }
+  const hasSections = (url, parts) => Array.isArray(parts) &&
+    links.every(a => !a.hash || pageURL(a) !== url || linkedPart(parts, a));
   const slot = 'kia-manual-2026-v1';
   const preference = slot + ':prefer';
   $('preferBooks').checked = true;
@@ -50,8 +59,7 @@ if (web) {
   }).catch(()=>{});
   let pdfURL, currentBlob, busy = false;
   /* PAGE VIEWER */
-  const present = url => Array.isArray(books.pages[url]) &&
-    ids(url).every(id => books.pages[url].some(part => part.id === id));
+  const present = url => hasSections(url, books.pages[url]);
   function renderBooks(message) {
     const count = topics.filter(present).length;
     const pictures = images.filter(k=>books.figures[k]).length;
@@ -158,7 +166,7 @@ if (web) {
         await Promise.all(queue.splice(0,3).map(async url=>{
           try {
             const parts = readTopic(await (await officialFile(url)).text());
-            if (!ids(url).every(id=>parts.some(p=>p.id===id))) throw Error('Section changed');
+            if (!hasSections(url, parts)) throw Error('Section changed');
             books.pages[url] = parts;
           } catch { failed++; }
           bar.value++;
@@ -203,6 +211,7 @@ if (web) {
     const secondary = a.classList.contains('related');
     pageControl($('readerPDF'),row,secondary,openPages);
     let target;
+    const section = linkedPart(parts, a);
     const hint = document.createElement('p');
     hint.className = 'privacy';
     hint.textContent = $('readerPDF').hidden ? '2026년형 차량 PDF에 별도 설명이 없는 항목입니다.'
@@ -212,7 +221,7 @@ if (web) {
       if (part.title) {
         const h = document.createElement('h3');
         h.textContent = part.title;
-        if (part.id && '#'+part.id === a.hash) { h.className = 'current'; target = h; }
+        if (part === section) { h.className = 'current'; target = h; }
         content.append(h);
       }
       if (part.text) {
