@@ -10,14 +10,7 @@ let tab = '', noticeTimer;
 const groups = Array.from($('catalogTable').tBodies, el=>({
   el, button:el.querySelector('.divider button'), count:el.querySelector('.groupCount')
 }));
-// The search controls wrap to two rows on phones. Keep the title just below them.
 const controls = $('catalog').querySelector('.controls');
-function measureControls() {
-  $('catalogTable').style.setProperty('--controls-height',controls.offsetHeight+'px');
-}
-measureControls();
-if ('ResizeObserver' in window) new ResizeObserver(measureControls).observe(controls);
-else window.addEventListener('resize',measureControls);
 function setExpanded(group, expanded) {
   group.button.setAttribute('aria-expanded',String(expanded));
   group.el.classList.toggle('folded',!expanded);
@@ -25,12 +18,19 @@ function setExpanded(group, expanded) {
 function updateToggle() {
   const allOpen = groups.every(group=>!group.el.classList.contains('folded'));
   $('toggleGroups').textContent = allOpen ? '모두 접기' : '모두 펼치기';
-  $('catalogTable').classList.toggle('collapsed',groups.every(group=>group.el.classList.contains('folded')));
+  const collapsed = groups.every(group=>group.el.hidden || group.el.classList.contains('folded'));
+  $('catalogTable').classList.toggle('collapsed',collapsed);
+  return collapsed;
+}
+function showFirstGroup() {
+  groups.find(group=>!group.el.hidden)?.el.scrollIntoView({block:'start'});
 }
 $('toggleGroups').onclick=()=>{
   const expand = groups.some(group=>group.el.classList.contains('folded'));
   for (const group of groups) setExpanded(group,expand);
   updateToggle();
+  if (expand) showFirstGroup();
+  else controls.scrollIntoView({block:'nearest'});
 };
 for(const group of groups) {
   group.button.onclick=()=>{
@@ -39,9 +39,10 @@ for(const group of groups) {
       for (const other of groups) if (other!==group) setExpanded(other,false);
     }
     setExpanded(group,opening);
-    updateToggle();
-    // The group stays in normal flow even when its title is pinned.
-    group.el.scrollIntoView({block:opening ? 'start' : 'nearest'});
+    const collapsed = updateToggle();
+    if (opening) group.el.scrollIntoView({block:'start'});
+    else if (collapsed) controls.scrollIntoView({block:'nearest'});
+    else group.el.scrollIntoView({block:'nearest'});
   };
 }
 const entries = Array.from($('catalogTable').querySelectorAll('tr[data-time]'), (el,i)=>{
@@ -78,6 +79,7 @@ function update(){
     group.el.hidden=!n;
     group.count.textContent=n+'개';
   }
+  updateToggle();
   const filtered=!!(tokens.length||cat.value||ch.value);
   $('toggleGroups').hidden = filtered || tab!=='guide';
   $('hint').hidden = !$('toggleGroups').hidden;
@@ -102,7 +104,6 @@ function update(){
 function refresh(){
   const expand = tab!=='guide' || !!(q.value.trim() || cat.value || ch.value);
   for(const group of groups) setExpanded(group,expand);
-  updateToggle();
   update();
   const top = Math.ceil(heading.getBoundingClientRect().bottom + window.scrollY);
   const narrow = window.matchMedia('(max-width:760px), (max-width:950px) and (max-height:520px)').matches;
@@ -132,7 +133,7 @@ for(const a of document.querySelectorAll('nav a,.logo')) a.onclick=()=>{if(a.has
 q.addEventListener('input',refresh);
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){q.blur();refresh();}});
 $('erase').onclick=()=>{q.value='';refresh();q.focus();};
-cat.onchange=()=>{ch.value='';refresh();};
+cat.onchange=()=>{ch.value='';refresh();if(cat.value) showFirstGroup();};
 ch.onchange=()=>{cat.value='';refresh();};
 $('reset').onclick=reset;
 $('quick').onclick=e=>{

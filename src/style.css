@@ -30,7 +30,7 @@ h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.055em;line-height:1.28}
 .original{flex:none;gap:7px;color:var(--teal);height:44px;padding:0 14px;font-size:14px;font-weight:700;border:1px solid #c6d9d6;background:#fff;border-radius:12px}
 .original b{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
 .original .ico{width:16px;height:16px}
-.controls{display:flex;gap:12px;background:var(--ground);position:sticky;top:0;z-index:4;padding:8px 0}
+.controls{display:flex;gap:12px;background:var(--ground);padding:8px 0}
 .search,.filters label{background:white;border:1px solid #cbd9d9;min-height:50px;border-radius:12px;position:relative}
 .search{flex:1;min-width:0;color:var(--teal);gap:11px;padding-left:16px;border-color:#80aaa4}
 .search:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px #03676120}
@@ -133,7 +133,7 @@ body:has(dialog[open]){overflow:hidden}
   .headline p{font-size:13px}
   .original{position:absolute;right:0;top:15px;gap:4px;padding:0 10px;font-size:13px;border-radius:12px}
   .original b{display:none}
-  .controls{flex-direction:column;padding:8px 0 6px;gap:8px;top:0}
+  .controls{flex-direction:column;padding:8px 0 6px;gap:8px}
   .filters{width:100%;gap:8px}
   .filters label,.filters select{min-height:44px;font-size:16px}
   .filters label:last-child{flex:1.25}
@@ -178,8 +178,6 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:365px){#quick{gap:5px}#quick button{padding-inline:10px}.headline h1{font-size:22px}#hint{font-size:11px}tbody tr{padding-inline:13px}.filters select{font-size:14px}.resources .file{gap:7px;padding-inline:10px}}
 @media(max-width:365px){#hint{display:none}}
 @media(max-width:365px){.watch .manual{font-size:13px;padding:0 6px}.watch .seek{padding:0 9px;font-size:14px}.watch .seek span{font-size:13px}}
-#catalogTable{--group-top:var(--controls-height,0px)}
-@media(max-height:520px){.controls{position:static}#catalogTable{--group-top:0px}}
 #bookInfo{margin-bottom:12px}
 #bookProgress{display:block;width:100%;height:7px;accent-color:var(--teal);margin-bottom:14px}
 #bookState{font-weight:650;color:var(--teal)}
@@ -246,10 +244,9 @@ body:has(dialog[open]){overflow:hidden}
 .groupCount{color:var(--teal);font-size:13px;font-weight:600}
 .divider .ico{margin-left:auto;transform:rotate(180deg)}
 @media screen{
-  .group{scroll-margin-top:var(--group-top)}
   /* A sticky table row can extend past its own tbody on desktop. */
   .group:not(.folded){clip-path:inset(0)}
-  .group:not(.folded)>.divider{position:sticky;top:var(--group-top);z-index:2;background:var(--ground);box-shadow:0 3px 6px #153b3d0a}
+  .group:not(.folded)>.divider{position:sticky;top:0;z-index:2;background:var(--ground);box-shadow:0 3px 6px #153b3d0a}
 }
 .folded .ico{transform:none}
 .group.folded tr[data-time]{display:none}
