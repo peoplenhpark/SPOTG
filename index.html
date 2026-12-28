@@ -117,6 +117,8 @@ td{border-top:1px solid #e3eaea;line-height:1.65;font-size:15px}
 .watch{text-align:center;padding-inline:3px}
 .seek{display:inline-flex;justify-content:center;align-items:center;gap:4px;background:var(--mint);color:#006157;border-radius:11px;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.005em;font-weight:750;min-height:44px;min-width:94px}
 .seek svg{width:16px;height:16px}
+.operation .watch .bundledClip{background:var(--pine);color:white}
+.operation .watch .bundledClip:hover{background:var(--teal)}
 .seek span{display:none}
 .save{color:#778c91}
 .save[aria-pressed=true]{color:var(--teal)}
@@ -378,7 +380,7 @@ body:has(dialog[open]){overflow:hidden}
     <noscript>항목별 영상 링크는 아래 표에서 열 수 있습니다. 검색·즐겨찾기와 개인 자료 열기는 스크립트가 실행되는 웹 브라우저에서 이용하세요.</noscript>
     <div id="sections" role="group" aria-label="자료 구분">
       <a href="#guide" data-section="guide" aria-current="page">차량 기능 <span aria-hidden="true">153</span></a>
-      <a href="#operations" data-section="operations">차량 운용 <span aria-hidden="true">1</span></a>
+      <a href="#operations" data-section="operations">차량 운용 <span aria-hidden="true">2</span></a>
     </div>
     <div class="controls">
       <div class="search"><svg class="ico"><use href="#find"/></svg>
@@ -1518,9 +1520,19 @@ body:has(dialog[open]){overflow:hidden}
 </tbody>
 <tbody class="group operation" data-group="parking">
   <tr class="divider"><th scope="rowgroup" colspan="5">
-    <button type="button" aria-expanded="true"><span class="number">01</span><span class="areaName">차량 운용</span>주차 기술<span class="groupCount">1개</span><svg class="ico" aria-hidden="true"><use href="#down"/></svg></button>
+    <button type="button" aria-expanded="true"><span class="number">01</span><span class="areaName">차량 운용</span>주차 기술<span class="groupCount">2개</span><svg class="ico" aria-hidden="true"><use href="#down"/></svg></button>
   </th></tr>
 
+<tr data-operation="reverse-parking" data-category="parking" data-keywords="후진주차 후방주차 주차장 주차 방법 주차 요령 미러 기준점 2개 거울 오프라인 저장 영상">
+  <td class="what"><small>MP4 · 44.5초</small><strong>사이드미러로 후진 주차하기</strong></td>
+  <td class="how">미러 기준점 2개</td>
+  <td class="why">주차선과 사이드미러의 위치를 비교하며 차를 주차 칸에 넣는 과정을 위에서 보여 줍니다.</td>
+  <td class="watch">
+    <button class="seek bundledClip" data-file="./media/reverse-parking.mp4" type="button" aria-label="사이드미러로 후진 주차하기 영상 재생" hidden><svg class="ico" aria-hidden="true"><use href="#play"/></svg>영상 재생</button>
+    <small class="clipInfo" role="status" hidden></small>
+  </td>
+  <td class="star"><button class="save" aria-label="사이드미러로 후진 주차하기 즐겨찾기" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#bookmark"/></svg></button></td>
+</tr>
 <tr data-operation="8jrZi4AEZX0" data-category="parking" data-keywords="후진주차 후방주차 주차장 주차꿀팁 주차 방법 후진 주차 요령 쇼츠">
   <td class="what"><small>YouTube Shorts · 14초</small><strong>후진 주차</strong></td>
   <td class="how">메가잇슈</td>
@@ -1536,7 +1548,7 @@ body:has(dialog[open]){overflow:hidden}
       </table>
     </div>
     <div id="empty" hidden><h2></h2><p></p><button></button></div>
-    <p id="clipHelp" class="note" hidden><b>쇼츠 보기</b>는 인터넷 연결이 필요합니다. <b>파일 추가</b>로 저장한 영상은 이 기기에서만 오프라인으로 볼 수 있습니다. 원본은 따로 보관하세요.</p>
+    <p id="clipHelp" class="note" hidden></p>
     <section id="unfilled" hidden aria-labelledby="unfilledTitle">
       <h2 id="unfilledTitle">자료가 없는 운용 분류</h2>
       <ul><li><span>02</span>주행 기술</li><li><span>03</span>연비·경제 운전</li><li><span>04</span>안전·방어 운전</li><li><span>05</span>비상 상황 대처</li><li><span>06</span>세차·외관 관리</li><li><span>07</span>정비·소모품 관리</li><li><span>08</span>계절별 차량 관리</li></ul>
@@ -1593,7 +1605,7 @@ body:has(dialog[open]){overflow:hidden}
 <dialog id="clipReader" aria-labelledby="clipTitle">
   <div class="toolbar"><h2 id="clipTitle"></h2><button id="closeClip" type="button" aria-label="영상 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
   <video id="clipPlayer" controls playsinline preload="metadata"></video>
-  <div class="readerFooter"><span>이 기기에 저장된 영상</span><a id="exportClip" download>파일 저장</a><button id="removeClip" type="button">저장본 삭제</button></div>
+  <div class="readerFooter"><span id="clipSource">이 기기에 저장된 영상</span><a id="exportClip" download>파일 저장</a><button id="removeClip" type="button">저장본 삭제</button></div>
 </dialog>
 <dialog id="reader" aria-labelledby="readerTitle">
   <div class="toolbar"><h2 id="readerTitle"></h2><button id="closeReader" type="button" aria-label="설명서 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
@@ -1687,7 +1699,7 @@ for(const group of groups) {
 const entries = groups.flatMap(group=>group.rows).map((el,i)=>{
   const { time, operation, category, chapter, keywords } = el.dataset;
   const area = operation ? 'operations' : 'guide';
-  const id = operation ? 'shorts:'+operation : time;
+  const id = operation ? (el.querySelector('.bundledClip') ? 'file:' : 'shorts:')+operation : time;
   const words = [el.textContent, operation ? keywords : guide.aliases[i],
     operation ? guide.operationNames[category] : guide.categories[category],
     operation ? '차량 운용' : '차량 기능'];
@@ -1728,7 +1740,7 @@ function searchTokens(){
 function update(tokens=searchTokens()){
   const mixed=tab==='saved'||tokens.length>0;
   const operations=tab==='operations';
-  let count = 0, visibleClips = 0;
+  let count = 0, visibleClips = 0, visibleBundled = 0;
   for (const row of entries) {
     const marked=saved.has(row.id);
     row.button.setAttribute('aria-pressed',String(marked));
@@ -1736,7 +1748,10 @@ function update(tokens=searchTokens()){
       && (!ch.value || row.chapter===ch.value) && tokens.every(t=>row.text.includes(t));
     row.el.hidden=!visible;
     if(visible) count++;
-    if(visible && row.area==='operations') visibleClips++;
+    if(visible && row.area==='operations') {
+      visibleClips++;
+      if (row.el.querySelector('.bundledClip')) visibleBundled++;
+    }
   }
   $('nSaved').textContent=saved.size||'';
   for (const group of groups) {
@@ -1747,12 +1762,16 @@ function update(tokens=searchTokens()){
   updateToggle();
   const filtered=!!(tokens.length||cat.value||ch.value);
   $('catalogTable').classList.toggle('mixed',mixed);
-  $('sourceColumn').textContent=visibleClips ? (visibleClips===count?'채널':'위치 · 출처') : '버튼 위치 · 메뉴';
-  $('detailColumn').textContent=visibleClips ? (visibleClips===count?'영상 제목':'설명 · 영상 제목') : '사용 방법과 확인 사항';
+  $('sourceColumn').textContent=visibleClips ? (visibleClips===count?'주제 · 채널':'위치 · 주제') : '버튼 위치 · 메뉴';
+  $('detailColumn').textContent=visibleClips ? (visibleClips===count?'영상 내용':'설명 · 영상 내용') : '사용 방법과 확인 사항';
   $('chapterFilter').hidden=operations;
   $('filters').hidden = operations && !mixed && cat.options.length===2;
   $('unfilled').hidden = !operations || filtered || !$('unfilled').querySelector('li');
   $('clipHelp').hidden = !visibleClips || !web;
+  $('clipHelp').textContent = [
+    visibleBundled ? '‘오프라인 저장됨’이 표시되면 인터넷 없이 재생할 수 있습니다.' : '',
+    visibleClips>visibleBundled ? 'YouTube 쇼츠는 인터넷이 필요합니다. ‘파일 추가’로 선택한 영상은 이 기기에만 저장됩니다.' : ''
+  ].filter(Boolean).join(' ');
   $('toggleGroups').hidden = filtered || tab==='saved';
   $('hint').hidden = !$('toggleGroups').hidden || visibleClips>0;
   $('reset').hidden=!filtered;
@@ -2159,11 +2178,63 @@ $('removeDocs').onclick = async () => {
   } catch { docMessage('저장본을 삭제하지 못했습니다. 다시 시도해 주세요.'); }
 };
 
-// Keep user-supplied videos on this device, separate from manuals and vehicle documents.
-if (web) {
+// Bundled clips come from the PWA cache. Existing personal copies stay in IndexedDB.
+{
   const picker = $('clipFile'), dialog = $('clipReader'), player = $('clipPlayer');
   let selection, playing;
   const types = {mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+
+  function playVideo(clip,record,personal) {
+    playing = personal ? clip : null;
+    $('clipTitle').textContent = clip.title;
+    $('clipSource').textContent = personal ? '이 기기에 저장된 영상' : '차량 운용 · '+guide.operationNames[clip.category];
+    $('removeClip').hidden = !personal;
+    player.onerror = ()=>{ $('clipTitle').textContent = '이 기기에서 영상을 재생할 수 없습니다.'; };
+    player.src = URL.createObjectURL(record.blob);
+    $('exportClip').href = player.src;
+    $('exportClip').download = record.name;
+    dialog.showModal();
+    player.play().catch(()=>{});
+  }
+
+  function setupBundled(clip,video) {
+    const button = clip.bundled;
+    const path = button.dataset.file;
+    const ext = path.split('.').pop();
+    const embedded = $('video-'+video);
+    const status = text=>{clip.info.textContent=text;clip.info.hidden=false;};
+    if (!web && !embedded) return;
+    button.hidden = false;
+    if (embedded) status('오프라인 재생 가능');
+    else if (navigator.serviceWorker && window.caches) {
+      const checkCache = async ()=>{
+        try {
+          const hit = await caches.match(path);
+          status(hit?.ok ? '오프라인 저장됨' : '온라인에서 앱을 다시 열어 영상을 저장하세요.');
+        } catch { status('오프라인 저장을 확인할 수 없습니다.'); }
+      };
+      status('오프라인 저장 확인 중…');
+      navigator.serviceWorker.addEventListener('controllerchange',checkCache);
+      navigator.serviceWorker.ready.then(checkCache);
+    } else status('이 브라우저에서는 온라인으로만 재생됩니다.');
+    button.onclick = async ()=>{
+      button.disabled = true;
+      try {
+        let blob;
+        if (embedded) {
+          const bytes = Uint8Array.from(atob(embedded.textContent), c=>c.charCodeAt(0));
+          blob = new Blob([bytes],{type:types[ext]});
+        } else {
+          // Use the complete response via a blob URL so mobile seeking works offline.
+          const response = await fetch(path);
+          if (!response.ok) throw Error();
+          blob = await response.blob();
+        }
+        if (!dialog.open) playVideo(clip,{blob,name:clip.title+'.'+ext},false);
+      } catch { status('영상을 열 수 없습니다. 인터넷에 연결한 뒤 다시 시도하세요.'); }
+      finally { button.disabled = false; }
+    };
+  }
 
   function checkVideo(file) {
     const type = types[file.name.split('.').pop().toLowerCase()];
@@ -2196,10 +2267,15 @@ if (web) {
     clip.info.textContent = message || (clip.record ? '오프라인 저장됨' : '');
     clip.info.hidden = !clip.info.textContent;
   }
-  for (const {el,id,area} of entries) {
+  for (const {el,id,area,category} of entries) {
     if (area!=='operations') continue;
-    const clip = {slot:'video:'+id, title:el.querySelector('strong').textContent,
-      button:el.querySelector('.localClip'),info:el.querySelector('.clipInfo')};
+    const clip = {slot:'video:'+id, category, title:el.querySelector('strong').textContent,
+      bundled:el.querySelector('.bundledClip'),button:el.querySelector('button.localClip'),info:el.querySelector('.clipInfo')};
+    if (clip.bundled) {
+      setupBundled(clip,el.dataset.operation);
+      continue;
+    }
+    if (!web) continue;
     libraryStore('read',null,clip.slot).then(record=>{
       clip.record = record;
       display(clip);
@@ -2214,14 +2290,7 @@ if (web) {
         picker.click();
         return;
       }
-      playing = clip;
-      $('clipTitle').textContent = clip.title;
-      player.onerror = ()=>{ $('clipTitle').textContent = '이 기기에서 영상을 재생할 수 없습니다.'; };
-      player.src = URL.createObjectURL(clip.record.blob);
-      $('exportClip').href = player.src;
-      $('exportClip').download = clip.record.name;
-      dialog.showModal();
-      player.play().catch(()=>{});
+      playVideo(clip,clip.record,true);
     };
   }
   picker.onchange = ()=>{

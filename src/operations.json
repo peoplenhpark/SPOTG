@@ -4,6 +4,15 @@
     "name": "주차 기술",
     "items": [
       {
+        "id": "reverse-parking",
+        "file": "reverse-parking.mp4",
+        "title": "사이드미러로 후진 주차하기",
+        "topic": "미러 기준점 2개",
+        "description": "주차선과 사이드미러의 위치를 비교하며 차를 주차 칸에 넣는 과정을 위에서 보여 줍니다.",
+        "seconds": 44.5,
+        "aliases": "후진주차 후방주차 주차장 주차 방법 주차 요령 미러 기준점 2개 거울 오프라인 저장 영상"
+      },
+      {
         "video": "8jrZi4AEZX0",
         "title": "후진 주차",
         "original": "보고 똑같이 따라하면 쉬워지는 후진 주차",

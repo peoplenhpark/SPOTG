@@ -12,6 +12,7 @@
 !icons/car-maskable.png
 *.info.json
 *.mp4
+!media/reverse-parking.mp4
 *.m4v
 *.webm
 *.mov

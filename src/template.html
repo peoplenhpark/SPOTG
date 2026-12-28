@@ -74,7 +74,7 @@
       </table>
     </div>
     <div id="empty" hidden><h2></h2><p></p><button></button></div>
-    <p id="clipHelp" class="note" hidden><b>쇼츠 보기</b>는 인터넷 연결이 필요합니다. <b>파일 추가</b>로 저장한 영상은 이 기기에서만 오프라인으로 볼 수 있습니다. 원본은 따로 보관하세요.</p>
+    <p id="clipHelp" class="note" hidden></p>
     <section id="unfilled" hidden aria-labelledby="unfilledTitle">
       <h2 id="unfilledTitle">자료가 없는 운용 분류</h2>
       <ul><!-- EMPTY GROUPS --></ul>
@@ -131,7 +131,7 @@
 <dialog id="clipReader" aria-labelledby="clipTitle">
   <div class="toolbar"><h2 id="clipTitle"></h2><button id="closeClip" type="button" aria-label="영상 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
   <video id="clipPlayer" controls playsinline preload="metadata"></video>
-  <div class="readerFooter"><span>이 기기에 저장된 영상</span><a id="exportClip" download>파일 저장</a><button id="removeClip" type="button">저장본 삭제</button></div>
+  <div class="readerFooter"><span id="clipSource">이 기기에 저장된 영상</span><a id="exportClip" download>파일 저장</a><button id="removeClip" type="button">저장본 삭제</button></div>
 </dialog>
 <dialog id="reader" aria-labelledby="readerTitle">
   <div class="toolbar"><h2 id="readerTitle"></h2><button id="closeReader" type="button" aria-label="설명서 닫기"><svg class="ico"><use href="#close"/></svg></button></div>

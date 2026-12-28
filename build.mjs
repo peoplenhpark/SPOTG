@@ -95,25 +95,43 @@ const groups=Object.entries(categories).map(([id,name])=>({id,name,items:rows.fi
 const displayRows=groups.flatMap(g=>g.items);
 assert.equal(displayRows.length,rows.length);
 const operations = JSON.parse(read('operations.json'));
-const operationNames = {}, clips = new Set();
+const operationNames = {}, clips = new Set(), bundled = new Map();
 for (const {id,name,items=[]} of operations) {
   assert(/^[a-z]+$/.test(id) && name && !(id in categories) && !(id in operationNames),id);
   operationNames[id] = name;
   for (const item of items) {
-    assert(/^[a-zA-Z0-9_-]{11}$/.test(item.video) && !clips.has(item.video),item.video);
-    assert(item.title && item.original && item.channel && Number.isInteger(item.seconds) && item.seconds>0);
-    clips.add(item.video);
+    const key = item.id ?? item.video;
+    assert(item.title && Number.isFinite(item.seconds) && item.seconds>0);
+    assert(key && !clips.has(key),key);
+    clips.add(key);
+    // Only publish explicitly listed videos. Never scan the user's local library for media.
+    if (item.file) {
+      assert(item.id && /^[a-z0-9-]+$/.test(item.id) && !item.video && item.topic && item.description);
+      assert.match(item.file, /^[a-zA-Z0-9_-]+\.(mp4|webm)$/);
+      const path = './media/'+item.file;
+      const file = join(root,path);
+      assert(realpathSync(file)===file && statSync(file).isFile() && statSync(file).size>0, path);
+      bundled.set(key,path);
+    } else {
+      assert(!item.id && item.video && /^[a-zA-Z0-9_-]{11}$/.test(item.video) && item.original && item.channel);
+    }
   }
 }
-function clipHTML({video,title,original,channel,seconds,aliases},id) {
+function clipHTML({id,video,title,original,description,topic,channel,seconds,aliases},category) {
+  const key = id ?? video;
+  const file = bundled.get(key);
+  const format = file ? extname(file).slice(1).toUpperCase() : 'YouTube Shorts';
+  const action = file
+    ? `<button class="seek bundledClip" data-file="${file}" type="button" aria-label="${esc(title)} 영상 재생" hidden>${icon('play')}영상 재생</button>`
+    : `<a class="seek" ${blank} href="https://www.youtube.com/shorts/${video}" aria-label="${esc(title)} 유튜브 쇼츠 보기">${icon('play')}쇼츠 보기</a>
+    <button class="localClip" type="button" hidden>${icon('folder')}<span>파일 추가</span></button>`;
   return `
-<tr data-operation="${video}" data-category="${id}" data-keywords="${esc(aliases||'')}">
-  <td class="what"><small>YouTube Shorts · ${seconds}초</small><strong>${esc(title)}</strong></td>
-  <td class="how">${esc(channel)}</td>
-  <td class="why">${esc(original)}</td>
+<tr data-operation="${key}" data-category="${category}" data-keywords="${esc(aliases||'')}">
+  <td class="what"><small>${format} · ${seconds}초</small><strong>${esc(title)}</strong></td>
+  <td class="how">${esc(topic ?? channel)}</td>
+  <td class="why">${esc(description ?? original)}</td>
   <td class="watch">
-    <a class="seek" ${blank} href="https://www.youtube.com/shorts/${video}" aria-label="${esc(title)} 유튜브 쇼츠 보기">${icon('play')}쇼츠 보기</a>
-    <button class="localClip" type="button" hidden>${icon('folder')}<span>파일 추가</span></button>
+    ${action}
     <small class="clipInfo" role="status" hidden></small>
   </td>
   <td class="star"><button class="save" aria-label="${esc(title)} 즐겨찾기" aria-pressed="false">${icon('bookmark')}</button></td>
@@ -140,22 +158,25 @@ const webHead=`<link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SPOTG">`;
 function build(target, files) {
+  // The standalone personal HTML has no service worker, so keep its clips inline.
+  const embedded = files.length ? [...bundled].map(([video,path])=>
+    '<script type="application/octet-stream" id="video-'+video+'">'+readFileSync(join(root,path),'base64')+'</script>').join('') : '';
   const json = JSON.stringify({categories,operationNames,chapters,aliases:displayRows.map(r=>r.aliases),files:files.map(({base64,...f})=>f)}).replaceAll('<','\\u003c');
   const html = template.replace('/* DATA */',()=>json).replace('<!-- ROWS -->',()=>body)
     .replace('<!-- EMPTY GROUPS -->',()=>unfilled)
     .replace('%%FEATURE_COUNT%%',rows.length).replace('%%CLIP_COUNT%%',clips.size)
     .replace('<!-- WEB HEAD -->',files.length?'':webHead)
-    .replace('<!-- FILES -->',()=>files.map((f,i)=>'<script type="application/octet-stream" id="asset'+i+'">'+f.base64+'</script>').join(''))
+    .replace('<!-- FILES -->',()=>embedded+files.map((f,i)=>'<script type="application/octet-stream" id="asset'+i+'">'+f.base64+'</script>').join(''))
     .replaceAll('%%EDITION%%', files.length ? '개인용' : '가이드');
   assert(html.includes('const guide = {'));
   if (existsSync(target) && (!/^<!doctype html>\r?\n<!-- SPOTG/.test(readFileSync(target,'utf8')) || realpathSync(target).toLowerCase()!==resolve(target).toLowerCase())) throw Error('다른 파일과 이름이 겹칩니다. '+target);
   writeFileSync(target, html);
-  console.log(target, chapters.length, 'chapters,', rows.length, 'features,', clips.size, 'shorts,', files.length, 'documents');
+  console.log(target, chapters.length, 'chapters,', rows.length, 'features,', clips.size, 'videos,', bundled.size, 'bundled,', files.length, 'documents');
 }
 build(join(root, 'index.html'), []);
 // A change to the app shell or worker must trigger a new cache, even for a data-only edit.
 const manifest=JSON.parse(readFileSync(join(root,'manifest.webmanifest'),'utf8'));
-const assets=['./index.html','./manifest.webmanifest','./icons/car-180.png',...manifest.icons.map(i=>i.src)];
+const assets=['./index.html','./manifest.webmanifest','./icons/car-180.png',...manifest.icons.map(i=>i.src),...new Set(bundled.values())];
 for (const file of ['pdf.min.js','pdf.worker.min.js','openjpeg_nowasm_fallback.js','Adobe-Korea1-UCS2.bcmap']) assets.push('./vendor/pdfjs/'+file);
 const worker=read('worker.js');
 const hash=createHash('sha256').update(worker);

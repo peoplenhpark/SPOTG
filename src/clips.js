@@ -1,8 +1,60 @@
-// Keep user-supplied videos on this device, separate from manuals and vehicle documents.
-if (web) {
+// Bundled clips come from the PWA cache. Existing personal copies stay in IndexedDB.
+{
   const picker = $('clipFile'), dialog = $('clipReader'), player = $('clipPlayer');
   let selection, playing;
   const types = {mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+
+  function playVideo(clip,record,personal) {
+    playing = personal ? clip : null;
+    $('clipTitle').textContent = clip.title;
+    $('clipSource').textContent = personal ? '이 기기에 저장된 영상' : '차량 운용 · '+guide.operationNames[clip.category];
+    $('removeClip').hidden = !personal;
+    player.onerror = ()=>{ $('clipTitle').textContent = '이 기기에서 영상을 재생할 수 없습니다.'; };
+    player.src = URL.createObjectURL(record.blob);
+    $('exportClip').href = player.src;
+    $('exportClip').download = record.name;
+    dialog.showModal();
+    player.play().catch(()=>{});
+  }
+
+  function setupBundled(clip,video) {
+    const button = clip.bundled;
+    const path = button.dataset.file;
+    const ext = path.split('.').pop();
+    const embedded = $('video-'+video);
+    const status = text=>{clip.info.textContent=text;clip.info.hidden=false;};
+    if (!web && !embedded) return;
+    button.hidden = false;
+    if (embedded) status('오프라인 재생 가능');
+    else if (navigator.serviceWorker && window.caches) {
+      const checkCache = async ()=>{
+        try {
+          const hit = await caches.match(path);
+          status(hit?.ok ? '오프라인 저장됨' : '온라인에서 앱을 다시 열어 영상을 저장하세요.');
+        } catch { status('오프라인 저장을 확인할 수 없습니다.'); }
+      };
+      status('오프라인 저장 확인 중…');
+      navigator.serviceWorker.addEventListener('controllerchange',checkCache);
+      navigator.serviceWorker.ready.then(checkCache);
+    } else status('이 브라우저에서는 온라인으로만 재생됩니다.');
+    button.onclick = async ()=>{
+      button.disabled = true;
+      try {
+        let blob;
+        if (embedded) {
+          const bytes = Uint8Array.from(atob(embedded.textContent), c=>c.charCodeAt(0));
+          blob = new Blob([bytes],{type:types[ext]});
+        } else {
+          // Use the complete response via a blob URL so mobile seeking works offline.
+          const response = await fetch(path);
+          if (!response.ok) throw Error();
+          blob = await response.blob();
+        }
+        if (!dialog.open) playVideo(clip,{blob,name:clip.title+'.'+ext},false);
+      } catch { status('영상을 열 수 없습니다. 인터넷에 연결한 뒤 다시 시도하세요.'); }
+      finally { button.disabled = false; }
+    };
+  }
 
   function checkVideo(file) {
     const type = types[file.name.split('.').pop().toLowerCase()];
@@ -35,10 +87,15 @@ if (web) {
     clip.info.textContent = message || (clip.record ? '오프라인 저장됨' : '');
     clip.info.hidden = !clip.info.textContent;
   }
-  for (const {el,id,area} of entries) {
+  for (const {el,id,area,category} of entries) {
     if (area!=='operations') continue;
-    const clip = {slot:'video:'+id, title:el.querySelector('strong').textContent,
-      button:el.querySelector('.localClip'),info:el.querySelector('.clipInfo')};
+    const clip = {slot:'video:'+id, category, title:el.querySelector('strong').textContent,
+      bundled:el.querySelector('.bundledClip'),button:el.querySelector('button.localClip'),info:el.querySelector('.clipInfo')};
+    if (clip.bundled) {
+      setupBundled(clip,el.dataset.operation);
+      continue;
+    }
+    if (!web) continue;
     libraryStore('read',null,clip.slot).then(record=>{
       clip.record = record;
       display(clip);
@@ -53,14 +110,7 @@ if (web) {
         picker.click();
         return;
       }
-      playing = clip;
-      $('clipTitle').textContent = clip.title;
-      player.onerror = ()=>{ $('clipTitle').textContent = '이 기기에서 영상을 재생할 수 없습니다.'; };
-      player.src = URL.createObjectURL(clip.record.blob);
-      $('exportClip').href = player.src;
-      $('exportClip').download = clip.record.name;
-      dialog.showModal();
-      player.play().catch(()=>{});
+      playVideo(clip,clip.record,true);
     };
   }
   picker.onchange = ()=>{

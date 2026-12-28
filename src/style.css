@@ -101,6 +101,8 @@ td{border-top:1px solid #e3eaea;line-height:1.65;font-size:15px}
 .watch{text-align:center;padding-inline:3px}
 .seek{display:inline-flex;justify-content:center;align-items:center;gap:4px;background:var(--mint);color:#006157;border-radius:11px;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.005em;font-weight:750;min-height:44px;min-width:94px}
 .seek svg{width:16px;height:16px}
+.operation .watch .bundledClip{background:var(--pine);color:white}
+.operation .watch .bundledClip:hover{background:var(--teal)}
 .seek span{display:none}
 .save{color:#778c91}
 .save[aria-pressed=true]{color:var(--teal)}

@@ -49,7 +49,7 @@ for(const group of groups) {
 const entries = groups.flatMap(group=>group.rows).map((el,i)=>{
   const { time, operation, category, chapter, keywords } = el.dataset;
   const area = operation ? 'operations' : 'guide';
-  const id = operation ? 'shorts:'+operation : time;
+  const id = operation ? (el.querySelector('.bundledClip') ? 'file:' : 'shorts:')+operation : time;
   const words = [el.textContent, operation ? keywords : guide.aliases[i],
     operation ? guide.operationNames[category] : guide.categories[category],
     operation ? '차량 운용' : '차량 기능'];
@@ -90,7 +90,7 @@ function searchTokens(){
 function update(tokens=searchTokens()){
   const mixed=tab==='saved'||tokens.length>0;
   const operations=tab==='operations';
-  let count = 0, visibleClips = 0;
+  let count = 0, visibleClips = 0, visibleBundled = 0;
   for (const row of entries) {
     const marked=saved.has(row.id);
     row.button.setAttribute('aria-pressed',String(marked));
@@ -98,7 +98,10 @@ function update(tokens=searchTokens()){
       && (!ch.value || row.chapter===ch.value) && tokens.every(t=>row.text.includes(t));
     row.el.hidden=!visible;
     if(visible) count++;
-    if(visible && row.area==='operations') visibleClips++;
+    if(visible && row.area==='operations') {
+      visibleClips++;
+      if (row.el.querySelector('.bundledClip')) visibleBundled++;
+    }
   }
   $('nSaved').textContent=saved.size||'';
   for (const group of groups) {
@@ -109,12 +112,16 @@ function update(tokens=searchTokens()){
   updateToggle();
   const filtered=!!(tokens.length||cat.value||ch.value);
   $('catalogTable').classList.toggle('mixed',mixed);
-  $('sourceColumn').textContent=visibleClips ? (visibleClips===count?'채널':'위치 · 출처') : '버튼 위치 · 메뉴';
-  $('detailColumn').textContent=visibleClips ? (visibleClips===count?'영상 제목':'설명 · 영상 제목') : '사용 방법과 확인 사항';
+  $('sourceColumn').textContent=visibleClips ? (visibleClips===count?'주제 · 채널':'위치 · 주제') : '버튼 위치 · 메뉴';
+  $('detailColumn').textContent=visibleClips ? (visibleClips===count?'영상 내용':'설명 · 영상 내용') : '사용 방법과 확인 사항';
   $('chapterFilter').hidden=operations;
   $('filters').hidden = operations && !mixed && cat.options.length===2;
   $('unfilled').hidden = !operations || filtered || !$('unfilled').querySelector('li');
   $('clipHelp').hidden = !visibleClips || !web;
+  $('clipHelp').textContent = [
+    visibleBundled ? '‘오프라인 저장됨’이 표시되면 인터넷 없이 재생할 수 있습니다.' : '',
+    visibleClips>visibleBundled ? 'YouTube 쇼츠는 인터넷이 필요합니다. ‘파일 추가’로 선택한 영상은 이 기기에만 저장됩니다.' : ''
+  ].filter(Boolean).join(' ');
   $('toggleGroups').hidden = filtered || tab==='saved';
   $('hint').hidden = !$('toggleGroups').hidden || visibleClips>0;
   $('reset').hidden=!filtered;
