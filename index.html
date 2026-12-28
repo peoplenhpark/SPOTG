@@ -120,6 +120,9 @@ td{border-top:1px solid #e3eaea;line-height:1.65;font-size:15px}
 .operation .watch .bundledClip{background:var(--pine);color:white}
 .operation .watch .bundledClip:hover{background:var(--teal)}
 .seek span{display:none}
+.operation .watch .seek:has(.clipCover){position:relative;flex-direction:column;gap:0;padding:0;overflow:hidden;width:100%}
+.clipCover{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;object-position:50% 32%}
+.operation .seek .clipPlay{display:flex;align-items:center;justify-content:center;gap:4px;min-height:36px;font-size:14px}
 .save{color:#778c91}
 .save[aria-pressed=true]{color:var(--teal)}
 .save[aria-pressed=true] svg{fill:currentColor}
@@ -179,6 +182,9 @@ body:has(dialog[open]){overflow:hidden}
   .mixed .divider button{gap:6px;padding-inline:10px;font-size:15px;flex-wrap:wrap}
   .operation .watch .seek,.operation .localClip{flex:1;min-height:46px;padding:0 4px;margin:0;font-size:14px}
   .operation .clipInfo{width:100%;margin-top:2px}
+  .operation .watch:has(.clipCover){border:0;padding-top:0}
+  .operation .watch .seek:has(.clipCover){flex:1 0 100%;max-width:420px;margin-inline:auto}
+  .operation .seek .clipPlay{position:absolute;left:8px;bottom:8px;background:#0c3536ed;color:white;border-radius:9px;padding:0 12px}
   .filters{width:100%;gap:8px}
   .filters label,.filters select{min-height:44px;font-size:16px}
   .filters label:last-child{flex:1.25}
@@ -1528,7 +1534,7 @@ body:has(dialog[open]){overflow:hidden}
   <td class="how">미러 기준점 2개</td>
   <td class="why">주차선과 사이드미러의 위치를 비교하며 차를 주차 칸에 넣는 과정을 위에서 보여 줍니다.</td>
   <td class="watch">
-    <button class="seek bundledClip" data-file="./media/reverse-parking.mp4" type="button" aria-label="사이드미러로 후진 주차하기 영상 재생" hidden><svg class="ico" aria-hidden="true"><use href="#play"/></svg>영상 재생</button>
+    <button class="seek bundledClip" data-file="./media/reverse-parking.mp4" type="button" aria-label="사이드미러로 후진 주차하기 영상 재생" hidden><img class="clipCover" src="./media/reverse-parking.png" alt="" loading="lazy"><span class="clipPlay"><svg class="ico" aria-hidden="true"><use href="#play"/></svg>영상 재생</span></button>
     <small class="clipInfo" role="status" hidden></small>
   </td>
   <td class="star"><button class="save" aria-label="사이드미러로 후진 주차하기 즐겨찾기" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#bookmark"/></svg></button></td>

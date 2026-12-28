@@ -95,7 +95,14 @@ const groups=Object.entries(categories).map(([id,name])=>({id,name,items:rows.fi
 const displayRows=groups.flatMap(g=>g.items);
 assert.equal(displayRows.length,rows.length);
 const operations = JSON.parse(read('operations.json'));
-const operationNames = {}, clips = new Set(), bundled = new Map();
+const operationNames = {}, clips = new Set(), bundled = new Map(), posters = new Set();
+function mediaPath(name,pattern) {
+  assert.match(name,pattern);
+  const path = './media/'+name;
+  const file = join(root,path);
+  assert(realpathSync(file)===file && statSync(file).isFile() && statSync(file).size>0, path);
+  return path;
+}
 for (const {id,name,items=[]} of operations) {
   assert(/^[a-z]+$/.test(id) && name && !(id in categories) && !(id in operationNames),id);
   operationNames[id] = name;
@@ -105,25 +112,27 @@ for (const {id,name,items=[]} of operations) {
     assert(key && !clips.has(key),key);
     clips.add(key);
     // Only publish explicitly listed videos. Never scan the user's local library for media.
+    if (item.poster) posters.add(mediaPath(item.poster,/^[a-zA-Z0-9_-]+\.(png|webp|jpg)$/));
     if (item.file) {
       assert(item.id && /^[a-z0-9-]+$/.test(item.id) && !item.video && item.topic && item.description);
-      assert.match(item.file, /^[a-zA-Z0-9_-]+\.(mp4|webm)$/);
-      const path = './media/'+item.file;
-      const file = join(root,path);
-      assert(realpathSync(file)===file && statSync(file).isFile() && statSync(file).size>0, path);
+      const path = mediaPath(item.file,/^[a-zA-Z0-9_-]+\.(mp4|webm)$/);
+      if (item.seconds < 60) assert(![...bundled.values()].includes(path),'1분 미만 영상은 한 항목으로 등록하세요. '+path);
       bundled.set(key,path);
     } else {
       assert(!item.id && item.video && /^[a-zA-Z0-9_-]{11}$/.test(item.video) && item.original && item.channel);
     }
   }
 }
-function clipHTML({id,video,title,original,description,topic,channel,seconds,aliases},category) {
+function clipHTML({id,video,title,original,description,topic,channel,seconds,aliases,poster},category) {
   const key = id ?? video;
   const file = bundled.get(key);
   const format = file ? extname(file).slice(1).toUpperCase() : 'YouTube Shorts';
+  // A single still shares the playback control. It never sets a playback time.
+  const label = icon('play')+(file?'영상 재생':'쇼츠 보기');
+  const preview = poster ? `<img class="clipCover" src="./media/${poster}" alt="" loading="lazy"><span class="clipPlay">${label}</span>` : label;
   const action = file
-    ? `<button class="seek bundledClip" data-file="${file}" type="button" aria-label="${esc(title)} 영상 재생" hidden>${icon('play')}영상 재생</button>`
-    : `<a class="seek" ${blank} href="https://www.youtube.com/shorts/${video}" aria-label="${esc(title)} 유튜브 쇼츠 보기">${icon('play')}쇼츠 보기</a>
+    ? `<button class="seek bundledClip" data-file="${file}" type="button" aria-label="${esc(title)} 영상 재생" hidden>${preview}</button>`
+    : `<a class="seek" ${blank} href="https://www.youtube.com/shorts/${video}" aria-label="${esc(title)} 유튜브 쇼츠 보기">${preview}</a>
     <button class="localClip" type="button" hidden>${icon('folder')}<span>파일 추가</span></button>`;
   return `
 <tr data-operation="${key}" data-category="${category}" data-keywords="${esc(aliases||'')}">
@@ -162,7 +171,12 @@ function build(target, files) {
   const embedded = files.length ? [...bundled].map(([video,path])=>
     '<script type="application/octet-stream" id="video-'+video+'">'+readFileSync(join(root,path),'base64')+'</script>').join('') : '';
   const json = JSON.stringify({categories,operationNames,chapters,aliases:displayRows.map(r=>r.aliases),files:files.map(({base64,...f})=>f)}).replaceAll('<','\\u003c');
-  const html = template.replace('/* DATA */',()=>json).replace('<!-- ROWS -->',()=>body)
+  let catalog = body;
+  if (files.length) for (const path of posters) {
+    const type = extname(path).slice(1).replace('jpg','jpeg');
+    catalog = catalog.replaceAll('src="'+path+'"','src="data:image/'+type+';base64,'+readFileSync(join(root,path),'base64')+'"');
+  }
+  const html = template.replace('/* DATA */',()=>json).replace('<!-- ROWS -->',()=>catalog)
     .replace('<!-- EMPTY GROUPS -->',()=>unfilled)
     .replace('%%FEATURE_COUNT%%',rows.length).replace('%%CLIP_COUNT%%',clips.size)
     .replace('<!-- WEB HEAD -->',files.length?'':webHead)
@@ -176,7 +190,7 @@ function build(target, files) {
 build(join(root, 'index.html'), []);
 // A change to the app shell or worker must trigger a new cache, even for a data-only edit.
 const manifest=JSON.parse(readFileSync(join(root,'manifest.webmanifest'),'utf8'));
-const assets=['./index.html','./manifest.webmanifest','./icons/car-180.png',...manifest.icons.map(i=>i.src),...new Set(bundled.values())];
+const assets=['./index.html','./manifest.webmanifest','./icons/car-180.png',...manifest.icons.map(i=>i.src),...new Set(bundled.values()),...posters];
 for (const file of ['pdf.min.js','pdf.worker.min.js','openjpeg_nowasm_fallback.js','Adobe-Korea1-UCS2.bcmap']) assets.push('./vendor/pdfjs/'+file);
 const worker=read('worker.js');
 const hash=createHash('sha256').update(worker);

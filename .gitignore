@@ -13,6 +13,7 @@
 *.info.json
 *.mp4
 !media/reverse-parking.mp4
+!media/reverse-parking.png
 *.m4v
 *.webm
 *.mov
