@@ -23,6 +23,47 @@ function updateInstall() {
 function shellStatus(text) {
   $('guideStatus').textContent = $('setupStatus').textContent = text;
 }
+function waitForActivation(worker) {
+  if (!worker) return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const timer = setTimeout(()=>finish(false),25000);
+    function finish(ok) {
+      clearTimeout(timer);
+      worker.removeEventListener('statechange',check);
+      if (ok) resolve(); else reject(new Error('App update unavailable'));
+    }
+    function check() {
+      if (worker.state==='activated' || worker.state==='redundant') finish(worker.state==='activated');
+    }
+    worker.addEventListener('statechange',check);
+    check();
+  });
+}
+function savingResources() {
+  return !$('bookProgress').hidden || (!$('docActions').hidden && $('saveDocs').disabled);
+}
+async function refreshApp() {
+  const button = $('refreshApp');
+  if (!navigator.onLine) return notice('인터넷에 연결한 뒤 새로고침하세요.');
+  if (button.disabled) return;
+  if (savingResources()) return notice('자료를 저장한 뒤 새로고침하세요.');
+  button.disabled = true;
+  button.querySelector('span').textContent = '확인 중';
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration('./');
+    if (registration?.scope===new URL('./',location.href).href) {
+      if (!registration.installing && !registration.waiting) await registration.update();
+      await waitForActivation(registration.installing || registration.waiting || registration.active);
+    }
+    if (savingResources()) return notice('자료를 저장한 뒤 새로고침하세요.');
+    location.reload();
+  } catch {
+    notice('업데이트를 확인하지 못했습니다. 연결을 확인하고 다시 시도하세요.');
+  } finally {
+    button.disabled = false;
+    button.querySelector('span').textContent = '새로고침';
+  }
+}
 async function prepareShell() {
   const sw = navigator.serviceWorker;
   if (!sw) return shellStatus('이 브라우저는 가이드 오프라인 저장을 지원하지 않습니다.');
@@ -46,7 +87,13 @@ async function prepareShell() {
 }
 if (web) {
   $('model').hidden = true;
-  $('appMenu').hidden = false;
+  $('appMenu').parentElement.hidden = false;
+  $('refreshApp').onclick = refreshApp;
+  const startupURL = new URL(location.href);
+  if (startupURL.searchParams.get('spotg-updated')==='1') {
+    startupURL.searchParams.delete('spotg-updated');
+    history.replaceState(history.state,'',startupURL);
+  }
   $('appMenu').onclick = () => { updateInstall(); $('setup').showModal(); };
   $('closeSetup').onclick = () => $('setup').close();
   $('manageDocs').onclick = () => {

@@ -321,6 +321,15 @@ body:has(dialog[open]){overflow:hidden}
 .group.folded tr:not(.divider){display:none}
 .divider button:focus-visible{outline-offset:-3px}
 #appMenu,#closeSetup,.primary,.subtle{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;font-weight:700;border-radius:12px;font-size:14px;padding:0 14px}
+.appActions{display:flex;align-items:center;gap:clamp(4px,1.4vw,18px)}
+#refreshApp{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;gap:5px;color:white;font-size:14px;font-weight:650}
+#refreshApp .ico{width:18px;height:18px}
+#refreshApp:disabled{opacity:.75}
+@media(prefers-reduced-motion:no-preference){#refreshApp:disabled .ico{animation:spinRefresh 1s linear infinite}}
+@keyframes spinRefresh{to{transform:rotate(360deg)}}
+@media(max-width:950px){#refreshApp{font-size:13px}}
+@media(max-width:344px),(min-width:761px) and (max-width:900px){#refreshApp span{display:none}}
+@media print{.appActions{display:none}}
 #appMenu{color:var(--lime);box-shadow:inset 0 0 0 1px #bcf07259}
 #appMenu .ico{width:18px;height:18px}
 #setup{width:min(430px,94vw);max-height:90dvh;border-radius:20px;box-shadow:0 18px 60px #001f2640}
@@ -415,6 +424,7 @@ body:has(dialog[open]){overflow:hidden}
   <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></symbol>
   <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
   <symbol id="install" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
   <symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2.6 2.4a16 16 0 0 0 6.2 6.2L16 14l5 2v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3 5.2 2 2 0 0 1 5 3Z"/></symbol>
 </svg>
@@ -431,7 +441,10 @@ body:has(dialog[open]){overflow:hidden}
       <button id="topButton" aria-label="맨 위로" hidden><svg class="ico"><use href="#up"/></svg><span>맨 위로</span></button>
     </nav>
     <span id="model" class="model">SPORTAGE <b>HEV</b></span>
-    <button id="appMenu" type="button" hidden aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#install"/></svg><span>앱 설치</span></button>
+    <div class="appActions" hidden>
+      <button id="refreshApp" type="button" aria-label="앱 새로고침" title="앱 새로고침"><svg class="ico" aria-hidden="true"><use href="#refresh"/></svg><span>새로고침</span></button>
+      <button id="appMenu" type="button" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#install"/></svg><span>앱 설치</span></button>
+    </div>
   </div>
 </header>
 <main class="wrap">
@@ -2075,6 +2088,47 @@ function updateInstall() {
 function shellStatus(text) {
   $('guideStatus').textContent = $('setupStatus').textContent = text;
 }
+function waitForActivation(worker) {
+  if (!worker) return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const timer = setTimeout(()=>finish(false),25000);
+    function finish(ok) {
+      clearTimeout(timer);
+      worker.removeEventListener('statechange',check);
+      if (ok) resolve(); else reject(new Error('App update unavailable'));
+    }
+    function check() {
+      if (worker.state==='activated' || worker.state==='redundant') finish(worker.state==='activated');
+    }
+    worker.addEventListener('statechange',check);
+    check();
+  });
+}
+function savingResources() {
+  return !$('bookProgress').hidden || (!$('docActions').hidden && $('saveDocs').disabled);
+}
+async function refreshApp() {
+  const button = $('refreshApp');
+  if (!navigator.onLine) return notice('인터넷에 연결한 뒤 새로고침하세요.');
+  if (button.disabled) return;
+  if (savingResources()) return notice('자료를 저장한 뒤 새로고침하세요.');
+  button.disabled = true;
+  button.querySelector('span').textContent = '확인 중';
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration('./');
+    if (registration?.scope===new URL('./',location.href).href) {
+      if (!registration.installing && !registration.waiting) await registration.update();
+      await waitForActivation(registration.installing || registration.waiting || registration.active);
+    }
+    if (savingResources()) return notice('자료를 저장한 뒤 새로고침하세요.');
+    location.reload();
+  } catch {
+    notice('업데이트를 확인하지 못했습니다. 연결을 확인하고 다시 시도하세요.');
+  } finally {
+    button.disabled = false;
+    button.querySelector('span').textContent = '새로고침';
+  }
+}
 async function prepareShell() {
   const sw = navigator.serviceWorker;
   if (!sw) return shellStatus('이 브라우저는 가이드 오프라인 저장을 지원하지 않습니다.');
@@ -2098,7 +2152,13 @@ async function prepareShell() {
 }
 if (web) {
   $('model').hidden = true;
-  $('appMenu').hidden = false;
+  $('appMenu').parentElement.hidden = false;
+  $('refreshApp').onclick = refreshApp;
+  const startupURL = new URL(location.href);
+  if (startupURL.searchParams.get('spotg-updated')==='1') {
+    startupURL.searchParams.delete('spotg-updated');
+    history.replaceState(history.state,'',startupURL);
+  }
   $('appMenu').onclick = () => { updateInstall(); $('setup').showModal(); };
   $('closeSetup').onclick = () => $('setup').close();
   $('manageDocs').onclick = () => {
