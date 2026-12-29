@@ -7,6 +7,13 @@
 - **차량 기능**에는 [원본 영상](https://www.youtube.com/watch?v=UCBLeKH_OnA)의 20개 챕터에서 정리한 153개 항목이 있습니다. 8개 분류 중 주차·카메라, 조명·시야, 주행·제동이 먼저 나옵니다. 시연 차량은 더 뉴 스포티지 1.6 터보 하이브리드 시그니처 풀옵션입니다.
 - **[차량 운용](https://peoplenhpark.github.io/SPOTG/#operations) → 주차 기술 → 사이드미러로 후진 주차하기**에서 대표 화면이나 **영상 재생**을 누르면 44.5초짜리 영상이 처음부터 재생됩니다.
 
+### 사고·고장 대처
+
+홈의 **사고·고장**을 누르거나 [차량 운용](https://peoplenhpark.github.io/SPOTG/#operations) 첫 분류를 열면 교통사고, 주행 중 고장, 고속도로 대피 요령이 나옵니다. 번호를 누르면 휴대폰의 전화 화면이 열립니다. 안내는 앱에 저장되며 실제 통화에는 전화 연결이 필요합니다.
+
+- [KB손해보험 24시간 콜센터](https://www.kbinsure.co.kr/CG605030001.ec?mdmn=0301)는 1544-0114입니다. 사고접수는 1번, 긴급출동은 2번입니다. 해당 보험증권이 연결된 기기에서는 참고자료 상단과 증권 화면에서도 전화할 수 있습니다.
+- [경찰청 사고 대응 안내](https://theyouthacademy.police.go.kr/bbs/view.do?bbsId=cardnews&pageNum=8&wr_id=159), [도로교통법 제54조](https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030974843), [고속도로 2차 사고 예방](https://www.korea.kr/news/policyNewsView.do?newsId=148906336), [기아 스포티지 HEV 설명서](https://ownersmanual.kia.com/full_pdf/NQ5KH/2026/ko_KR) PDF 342~357쪽과 [고전압 주의사항](https://ownersmanual.kia.com/full_webhelp/NQ5KH/2026/ko_KR/topics/chapter1_3_1.html)을 참고했습니다.
+
 ### 운용 영상 오프라인으로 보기
 
 인터넷에 연결된 상태에서 앱을 처음 열면 후진 주차 영상이 자동으로 저장됩니다. **오프라인 저장됨** 표시를 확인한 뒤에는 인터넷 없이도 재생할 수 있습니다.

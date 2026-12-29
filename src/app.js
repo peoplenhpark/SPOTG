@@ -9,7 +9,7 @@ try { saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); } c
 let tab = '', noticeTimer;
 const groups = Array.from($('catalogTable').tBodies, el=>({
   el, button:el.querySelector('.divider button'), count:el.querySelector('.groupCount'),
-  rows:[...el.querySelectorAll('tr[data-time],tr[data-operation]')]
+  rows:[...el.querySelectorAll('tr[data-time],tr[data-operation],tr[data-emergency]')]
 }));
 const controls = $('catalog').querySelector('.controls');
 function setExpanded(group, expanded) {
@@ -47,16 +47,16 @@ for(const group of groups) {
   };
 }
 const entries = groups.flatMap(group=>group.rows).map((el,i)=>{
-  const { time, operation, category, chapter, keywords } = el.dataset;
-  const area = operation ? 'operations' : 'guide';
-  const id = operation ? (el.querySelector('.bundledClip') ? 'file:' : 'shorts:')+operation : time;
-  const words = [el.textContent, operation ? keywords : guide.aliases[i],
-    operation ? guide.operationNames[category] : guide.categories[category],
-    operation ? '차량 운용' : '차량 기능'];
+  const { time, operation, emergency, category, chapter, keywords } = el.dataset;
+  const area = time ? 'guide' : 'operations';
+  const id = time ?? (emergency ? 'emergency:'+emergency : (el.querySelector('.bundledClip') ? 'file:' : 'shorts:')+operation);
+  const words = [el.textContent, time ? guide.aliases[i] : keywords,
+    time ? guide.categories[category] : guide.operationNames[category],
+    time ? '차량 기능' : '차량 운용'];
   return {el,id,area,category,chapter,text:normalize(words.join(' ')),button:el.querySelector('.save')};
 });
 const featureCount = entries.filter(row=>row.area==='guide').length;
-const clipCount = entries.length - featureCount;
+const operationCount = entries.length - featureCount;
 // Old bookmarks can refer to entries removed from this edition.
 saved = new Set(entries.filter(row=>saved.has(row.id)).map(row=>row.id));
 const categoryLists = { guide:guide.categories, operations:guide.operationNames };
@@ -90,7 +90,7 @@ function searchTokens(){
 function update(tokens=searchTokens()){
   const mixed=tab==='saved'||tokens.length>0;
   const operations=tab==='operations';
-  let count = 0, visibleClips = 0, visibleBundled = 0;
+  let count = 0, visibleClips = 0, visibleBundled = 0, visibleEmergency = 0;
   for (const row of entries) {
     const marked=saved.has(row.id);
     row.button.setAttribute('aria-pressed',String(marked));
@@ -98,7 +98,8 @@ function update(tokens=searchTokens()){
       && (!ch.value || row.chapter===ch.value) && tokens.every(t=>row.text.includes(t));
     row.el.hidden=!visible;
     if(visible) count++;
-    if(visible && row.area==='operations') {
+    if(visible && row.el.dataset.emergency) visibleEmergency++;
+    if(visible && row.el.dataset.operation) {
       visibleClips++;
       if (row.el.querySelector('.bundledClip')) visibleBundled++;
     }
@@ -112,7 +113,10 @@ function update(tokens=searchTokens()){
   updateToggle();
   const filtered=!!(tokens.length||cat.value||ch.value);
   $('catalogTable').classList.toggle('mixed',mixed);
-  $('sourceColumn').textContent=visibleClips ? (visibleClips===count?'주제 · 채널':'위치 · 주제') : '버튼 위치 · 메뉴';
+  $('operationCall').hidden=!visibleEmergency;
+  $('sourceColumn').textContent=visibleEmergency ? (visibleEmergency===count?'먼저 할 일':'위치 · 주제') :
+    visibleClips ? (visibleClips===count?'주제 · 채널':'위치 · 주제') : '버튼 위치 · 메뉴';
+  $('actionColumn').textContent=visibleEmergency ? (visibleEmergency===count?'전화 · 설명서':'바로가기') : '영상 · 설명서';
   $('chapterFilter').hidden=operations;
   $('filters').hidden = operations && !mixed && cat.options.length===2;
   $('unfilled').hidden = !operations || filtered || !$('unfilled').querySelector('li');
@@ -122,7 +126,7 @@ function update(tokens=searchTokens()){
     visibleClips>visibleBundled ? 'YouTube는 인터넷이 필요합니다. ‘파일 추가’로 선택한 영상은 이 기기에만 저장됩니다.' : ''
   ].filter(Boolean).join(' ');
   $('toggleGroups').hidden = filtered || tab==='saved';
-  $('hint').hidden = !$('toggleGroups').hidden || visibleClips>0;
+  $('hint').hidden = !$('toggleGroups').hidden || visibleClips>0 || visibleEmergency>0;
   $('reset').hidden=!filtered;
   $('erase').hidden=!q.value;
   $('quick').hidden=tab!=='guide';
@@ -208,6 +212,32 @@ $('topButton').onclick=()=>window.scrollTo(0,0);
 
 // Only create local blob URLs for documents the user opens.
 const viewer=$('viewer'), photo=viewer.querySelector('.photo'), img=photo.querySelector('img');
+// The two printed phone numbers belong to the reviewed KB policy image only.
+// A replacement policy needs its own number and coordinates checked.
+const isKBPolicy = file => file.title==='보험증권' && file.type==='JPG' && file.bytes===2008196;
+const printedNumbers = photo.querySelectorAll('.printedNumber');
+function alignPolicyNumbers() {
+  const enabled = viewer.open && !$('policyCall').hidden && img.complete &&
+    img.naturalWidth===1785 && img.naturalHeight===2523;
+  for (const link of printedNumbers) link.hidden=!enabled;
+  if (!enabled) return;
+  // The image is centered with object-fit:contain until the user zooms in.
+  const w=img.clientWidth, h=img.clientHeight;
+  const scale=Math.min(w/img.naturalWidth, h/img.naturalHeight);
+  const x0=(w-img.naturalWidth*scale)/2, y0=(h-img.naturalHeight*scale)/2;
+  const boxes=[[277,2040,383,166],[1301,1611,96,30]];
+  printedNumbers.forEach((link,i)=>{
+    const [x,y,width,height]=boxes[i];
+    const hitHeight=Math.max(i===0?44:18,height*scale);
+    link.style.left=(x0+x*scale)+'px';
+    link.style.top=(y0+(y+height/2)*scale-hitHeight/2)+'px';
+    link.style.width=(width*scale)+'px';
+    link.style.height=hitHeight+'px';
+  });
+}
+img.addEventListener('load',alignPolicyNumbers);
+if ('ResizeObserver' in window) new ResizeObserver(alignPolicyNumbers).observe(img);
+else window.addEventListener('resize',alignPolicyNumbers);
 const urls=new Map();
 let files=guide.files;
 function getURL(i) {
@@ -223,6 +253,7 @@ function getURL(i) {
 }
 function drawFiles(){
   $('fileList').replaceChildren();
+  $('referenceCall').hidden=!files.some(isKBPolicy);
   $('personal').hidden=false;
   $('fileCount').textContent=files.length;
   files.forEach((file,i)=>{
@@ -250,17 +281,26 @@ function drawFiles(){
       e.preventDefault();
       $('fileTitle').textContent=file.title;
       $('download').href=url;$('download').download=file.name;
+      $('policyCall').hidden=!isKBPolicy(file);
       img.src=url;img.alt=file.title;
       photo.classList.remove('zoom');$('zoom').textContent='원본 크기로 확대';
       viewer.showModal();
+      photo.scrollTo(0,0);
+      alignPolicyNumbers();
     };
     $('fileList').append(wrap);
   });
 }
 if(files.length) drawFiles();
 $('done').onclick=()=>viewer.close();
-viewer.addEventListener('close',()=>{img.removeAttribute('src');img.alt='';$('download').removeAttribute('href');});
+viewer.addEventListener('close',()=>{
+  if (viewer.open) return;
+  $('policyCall').hidden=true;
+  alignPolicyNumbers();
+  img.removeAttribute('src');img.alt='';$('download').removeAttribute('href');
+});
 $('zoom').onclick=img.onclick=()=>{
   const zoomed=photo.classList.toggle('zoom');
   photo.scrollTo(0,0);$('zoom').textContent=zoomed?'화면에 맞추기':'원본 크기로 확대';
+  alignPolicyNumbers();
 };

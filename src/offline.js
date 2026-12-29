@@ -38,7 +38,7 @@ async function prepareShell() {
     ]);
     if (ready.scope !== new URL('./',location.href).href) throw Error();
     shellReady = true;
-    shellStatus('차량 기능 '+featureCount+'개 · 차량 운용 '+clipCount+'개 · 목록 오프라인 사용 가능');
+    shellStatus('차량 기능 '+featureCount+'개 · 차량 운용 '+operationCount+'개 · 목록 오프라인 사용 가능');
     updateInstall();
   } catch {
     shellStatus('가이드 저장을 확인하지 못했습니다. 연결 후 다시 열어 주세요.');
@@ -129,6 +129,7 @@ function clearFiles() {
   urls.clear();
   files = [];
   $('fileList').replaceChildren();
+  $('referenceCall').hidden = true;
   $('fileCount').textContent = '';
 }
 let currentRecord, localCopy = false, activeCode = '', pastedCode = '', loadNumber = 0;

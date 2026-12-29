@@ -98,7 +98,37 @@ const groups=Object.entries(categories).map(([id,name])=>({id,name,items:rows.fi
 const displayRows=groups.flatMap(g=>g.items);
 assert.equal(displayRows.length,rows.length);
 const operations = JSON.parse(read('operations.json'));
-const operationNames = {}, clips = new Set(), bundled = new Map(), posters = new Set();
+const operationNames = {}, operationIds = new Set(), bundled = new Map(), posters = new Set();
+const contacts = {
+  rescue: ['119','구급·화재'],
+  police: ['112','경찰'],
+  road: ['1588-2504','한국도로공사'],
+  kb: ['1544-0114','KB 긴급출동']
+};
+const tel = number => 'tel:'+number.replaceAll('-','');
+const hotline = `<a class="hotline" href="%%KB_TEL%%" aria-label="KB손해보험 %%KB_NUMBER%% 전화, 사고접수 1번, 긴급출동 2번">
+  ${icon('phone')}<span>KB손해보험<small>사고접수 1번 · 긴급출동 2번</small></span><strong>%%KB_NUMBER%%</strong>
+</a>`;
+function callButtons(numbers) {
+  return numbers.map(key=>{
+    const [number,service] = contacts[key];
+    return `<a class="callService" href="${tel(number)}" aria-label="${service} ${number} 전화"><span>${service}</span><b>${number}</b></a>`;
+  }).join('');
+}
+function emergencyHTML(item,category) {
+  const {id,title,first,steps,aliases,pages=[],contacts:numbers} = item;
+  const buttons = callButtons(numbers);
+  const kb = contacts.kb[0];
+  const list = steps.map(s=>'<li>'+esc(s).replace(kb, '<a href="'+tel(kb)+'">'+kb+'</a>')+'</li>').join('');
+  return `
+<tr data-emergency="${id}" data-category="${category}" data-keywords="${esc(aliases)}">
+  <td class="what"><small>비상시 행동 요령</small><strong>${esc(title)}</strong></td>
+  <td class="how">${esc(first)}</td>
+  <td class="why"><ol>${list}</ol></td>
+  <td class="watch"${pages.length?' data-pages="'+pages.join(',')+'"':''}>${buttons}</td>
+  <td class="star"><button class="save" aria-label="${esc(title)} 즐겨찾기" aria-pressed="false">${icon('bookmark')}</button></td>
+</tr>`;
+}
 function mediaPath(name,pattern) {
   assert.match(name,pattern);
   const path = './media/'+name;
@@ -116,9 +146,15 @@ for (const {id,name,items=[]} of operations) {
   operationNames[id] = name;
   for (const item of items) {
     const key = item.id ?? item.video;
-    assert(item.title && Number.isFinite(item.seconds) && item.seconds>0);
-    assert(key && !clips.has(key),key);
-    clips.add(key);
+    assert(item.title && key && !operationIds.has(key),key);
+    operationIds.add(key);
+    if (item.steps) {
+      assert(/^[a-z-]+$/.test(item.id) && item.first && item.steps.length && item.contacts.length);
+      assert(item.contacts.every(k=>Object.hasOwn(contacts,k)));
+      assert((item.pages||[]).every(p=>Number.isInteger(p) && p>0 && p<=421));
+      continue;
+    }
+    assert(Number.isFinite(item.seconds) && item.seconds>0);
     // Only publish explicitly listed videos. Never scan the user's local library for media.
     if (item.poster) posterPath(item.poster);
     if (item.file) {
@@ -179,7 +215,7 @@ function renderGroup({id,name,items},i,operation=false) {
   <tr class="divider"><th scope="rowgroup" colspan="5">
     <button type="button" aria-expanded="true"><span class="number">${String(i+1).padStart(2,'0')}</span><span class="areaName">${operation?'차량 운용':'차량 기능'}</span>${esc(name)}<span class="groupCount">${items.length}개</span>${icon('down')}</button>
   </th></tr>
-${items.map(item=>operation ? clipHTML(item,id) : rowHTML(item)).join('')}
+${items.map(item=>!operation ? rowHTML(item) : item.steps ? emergencyHTML(item,id) : clipHTML(item,id)).join('')}
 </tbody>`;
 }
 const body = groups.map((group,i)=>renderGroup(group,i)).join('') +
@@ -204,14 +240,17 @@ function build(target, files) {
   }
   const html = template.replace('/* DATA */',()=>json).replace('<!-- ROWS -->',()=>catalog)
     .replace('<!-- EMPTY GROUPS -->',()=>unfilled)
-    .replace('%%FEATURE_COUNT%%',rows.length).replace('%%CLIP_COUNT%%',clips.size)
+    .replace('%%FEATURE_COUNT%%',rows.length).replace('%%OPERATION_COUNT%%',operationIds.size)
+    .replaceAll('<!-- HOTLINE -->',hotline)
+    .replace('<!-- RESPONSE NUMBERS -->',callButtons(['rescue','police','road']))
+    .replaceAll('%%KB_TEL%%',tel(contacts.kb[0])).replaceAll('%%KB_NUMBER%%',contacts.kb[0])
     .replace('<!-- WEB HEAD -->',files.length?'':webHead)
     .replace('<!-- FILES -->',()=>embedded+files.map((f,i)=>'<script type="application/octet-stream" id="asset'+i+'">'+f.base64+'</script>').join(''))
     .replaceAll('%%EDITION%%', files.length ? '개인용' : '가이드');
   assert(html.includes('const guide = {'));
   if (existsSync(target) && (!/^<!doctype html>\r?\n<!-- SPOTG/.test(readFileSync(target,'utf8')) || realpathSync(target).toLowerCase()!==resolve(target).toLowerCase())) throw Error('다른 파일과 이름이 겹칩니다. '+target);
   writeFileSync(target, html);
-  console.log(target, chapters.length, 'chapters,', rows.length, 'features,', clips.size, 'videos,', bundled.size, 'bundled,', files.length, 'documents');
+  console.log(target, chapters.length, 'chapters,', rows.length, 'features,', operationIds.size, 'operations,', bundled.size, 'bundled,', files.length, 'documents');
 }
 build(join(root, 'index.html'), []);
 // A change to the app shell or worker must trigger a new cache, even for a data-only edit.

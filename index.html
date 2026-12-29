@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#113c3c">
+  <meta name="format-detection" content="telephone=no">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src 'self' https://ownersmanual.kia.com; worker-src 'self'; font-src 'self' blob: data:; manifest-src 'self'; img-src 'self' blob: data:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -159,7 +160,8 @@ body:has(dialog[open]){overflow:hidden}
 .toolbar{padding:5px 8px 5px 18px;gap:10px}
 .toolbar h2{flex:1}
 #download{padding-inline:8px}
-.photo{overflow:auto;background:#eff2f2;flex:1;overscroll-behavior:contain}
+.photo{position:relative;overflow:auto;background:#eff2f2;flex:1;overscroll-behavior:contain}
+.printedNumber{position:absolute;border-radius:5px;box-shadow:inset 0 -2px var(--teal);background:#00835e0c}
 .photo img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
 .photo.zoom img{height:auto;width:auto;max-width:none;min-width:100%;cursor:zoom-out}
 #zoom{justify-content:center}
@@ -342,6 +344,46 @@ body:has(dialog[open]){overflow:hidden}
 #fileStatus{color:var(--teal);font-weight:650}
 #fileList:empty{display:none}
 #personal{padding-bottom:8px}
+.hotline{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,16px);background:var(--pine);color:white;border-radius:14px;padding:12px clamp(10px,3vw,22px);min-height:64px;font-size:15px;font-weight:700}
+.hotline .ico{color:var(--lime);width:23px;height:23px}
+.hotline span{line-height:1.4}
+.hotline small{display:block;font-size:13px;font-weight:500;color:#e2f6f0}
+.hotline strong{font-size:clamp(19px,5vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--lime)}
+#operationCall{margin:12px 0 5px}
+.responseNumbers{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;margin-bottom:7px}
+.responseNumbers .callService b{font-size:17px}
+#operationCall .hotline,#referenceCall .hotline{justify-content:start}
+#operationCall strong,#referenceCall strong{margin-left:auto}
+#policyCall .hotline{border-radius:0}
+[data-emergency] .how{font-weight:700;color:var(--teal)}
+[data-emergency] ol{padding-left:1.35em;margin:0}
+[data-emergency] li::marker{font-weight:700;color:var(--teal)}
+[data-emergency] li+li{margin-top:7px}
+[data-emergency] li a{white-space:nowrap;color:var(--teal);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.callService{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:52px;border:1px solid #c6deda;border-radius:11px;background:#f1f9f7;color:var(--pine);line-height:1.35}
+.callService span{font-size:12px;font-weight:600}
+.callService b{font-size:15px;white-space:nowrap;letter-spacing:-.035em}
+.callService[href="tel:119"]{background:#fff3ef;border-color:#f1d1c6;color:#9b321d}
+.callService[href="tel:112"]{background:#f1f6ff;border-color:#ceddfa;color:#224e81}
+[data-emergency] .watch>*+*{margin-top:6px}
+#quick button:first-of-type{color:#983720;font-weight:700}
+#quick button:first-of-type:before{background:#fceae2}
+#quick button:first-of-type[aria-pressed=true]:before{background:#ffd1bf}
+@media(max-width:760px),(max-width:950px) and (max-height:520px){
+  #quick{gap:4px;justify-content:space-between}
+  #quick button{padding-inline:clamp(5px,2vw,12px);flex:auto}
+  [data-emergency] .how{margin-bottom:10px}
+  [data-emergency] .watch,[data-emergency] .watch:has(.pageJump){display:flex;align-items:stretch;gap:6px}
+  [data-emergency] .watch>*{flex:1 0 auto;min-width:72px;padding-inline:4px}
+  [data-emergency] .watch>*+*{margin-top:0}
+  [data-emergency] .watch .pageJump{width:auto;font-size:13px}
+}
+@media(max-width:360px){
+  .hotline small{font-size:12px}
+  .hotline .ico{width:18px;height:18px}
+  .hotline strong{font-size:18px}
+  #quick button{font-size:12px}
+}
 #linkForm{margin:12px 0}
 #linkForm label{font-size:14px;font-weight:650}
 #docLink{display:block;margin-top:6px;width:100%;padding:11px 13px;border:1px solid #8cb3ae;background:white;border-radius:12px;font-size:16px;-webkit-text-security:disc}
@@ -374,6 +416,7 @@ body:has(dialog[open]){overflow:hidden}
   <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
   <symbol id="install" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2.6 2.4a16 16 0 0 0 6.2 6.2L16 14l5 2v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3 5.2 2 2 0 0 1 5 3Z"/></symbol>
 </svg>
 <header>
   <div class="wrap bar">
@@ -400,7 +443,13 @@ body:has(dialog[open]){overflow:hidden}
     <noscript>항목별 영상 링크는 아래 표에서 열 수 있습니다. 검색·즐겨찾기와 개인 자료 열기는 스크립트가 실행되는 웹 브라우저에서 이용하세요.</noscript>
     <div id="sections" role="group" aria-label="자료 구분">
       <a href="#guide" data-section="guide" aria-current="page">차량 기능 <span aria-hidden="true">153</span></a>
-      <a href="#operations" data-section="operations">차량 운용 <span aria-hidden="true">1</span></a>
+      <a href="#operations" data-section="operations">차량 운용 <span aria-hidden="true">4</span></a>
+    </div>
+    <div id="operationCall" hidden>
+      <div class="responseNumbers" role="group" aria-label="긴급 신고와 고속도로 지원"><a class="callService" href="tel:119" aria-label="구급·화재 119 전화"><span>구급·화재</span><b>119</b></a><a class="callService" href="tel:112" aria-label="경찰 112 전화"><span>경찰</span><b>112</b></a><a class="callService" href="tel:15882504" aria-label="한국도로공사 1588-2504 전화"><span>한국도로공사</span><b>1588-2504</b></a></div>
+      <a class="hotline" href="tel:15440114" aria-label="KB손해보험 1544-0114 전화, 사고접수 1번, 긴급출동 2번">
+  <svg class="ico" aria-hidden="true"><use href="#phone"/></svg><span>KB손해보험<small>사고접수 1번 · 긴급출동 2번</small></span><strong>1544-0114</strong>
+</a>
     </div>
     <div class="controls">
       <div class="search"><svg class="ico"><use href="#find"/></svg>
@@ -412,12 +461,12 @@ body:has(dialog[open]){overflow:hidden}
         <label id="chapterFilter"><select id="chapter" aria-label="영상 챕터"><option value="">전체 챕터</option></select><svg class="ico"><use href="#down"/></svg></label>
       </div>
     </div>
-    <div id="quick" aria-label="바로 찾기"><span>바로 찾기</span><button>방전</button><button>김서림</button><button>세차</button><button>디지털 키</button></div>
+    <div id="quick" aria-label="바로 찾기"><span>바로 찾기</span><button>사고·고장</button><button>방전</button><button>김서림</button><button>세차</button><button>디지털 키</button></div>
     <div class="summary"><h2 id="result" aria-live="polite">기능별 목록</h2><button id="reset" hidden>필터 초기화</button><span id="hint">시간을 누르면 해당 장면이 열립니다</span><button type="button" id="toggleGroups" hidden aria-controls="catalogTable">모두 펼치기</button></div>
     <div class="listing">
     <div class="sheet">
       <table id="catalogTable" aria-label="차량 기능과 운용 자료">
-        <thead><tr><th scope="col">항목</th><th scope="col" id="sourceColumn">버튼 위치 · 메뉴</th><th scope="col" id="detailColumn">사용 방법과 확인 사항</th><th scope="col">영상 · 설명서</th><th scope="col"><svg class="ico" role="img" aria-label="즐겨찾기"><use href="#bookmark"/></svg></th></tr></thead>
+        <thead><tr><th scope="col">항목</th><th scope="col" id="sourceColumn">버튼 위치 · 메뉴</th><th scope="col" id="detailColumn">사용 방법과 확인 사항</th><th scope="col" id="actionColumn">영상 · 설명서</th><th scope="col"><svg class="ico" role="img" aria-label="즐겨찾기"><use href="#bookmark"/></svg></th></tr></thead>
 
 <tbody class="group" data-group="주차">
   <tr class="divider"><th scope="rowgroup" colspan="5">
@@ -1538,9 +1587,36 @@ body:has(dialog[open]){overflow:hidden}
   <td class="star"><button class="save" aria-label="깜빡이를 켤 때 옆 화면 표시 즐겨찾기" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#bookmark"/></svg></button></td>
 </tr>
 </tbody>
+<tbody class="group operation" data-group="emergency">
+  <tr class="divider"><th scope="rowgroup" colspan="5">
+    <button type="button" aria-expanded="true"><span class="number">01</span><span class="areaName">차량 운용</span>사고·고장 대처<span class="groupCount">3개</span><svg class="ico" aria-hidden="true"><use href="#down"/></svg></button>
+  </th></tr>
+
+<tr data-emergency="collision" data-category="emergency" data-keywords="사고접수 사고처리 접촉사고 추돌 충돌 교통사고 신고 응급 구급차 보험증권 KB손해보험">
+  <td class="what"><small>비상시 행동 요령</small><strong>교통사고가 났을 때</strong></td>
+  <td class="how">즉시 정차하고 비상등을 켠다. 주변 안전과 부상 여부를 확인한다.</td>
+  <td class="why"><ol><li>부상·화재가 있으면 즉시 119에 위치와 상황을 알리고 구호 지시에 따른다. 경찰 112에도 신고한다.</li><li>고속도로에서는 동승자와 함께 가드레일 밖 등 안전한 곳으로 대피한다. 촬영을 위해 차도로 돌아가지 않는다.</li><li>안전이 확보되면 피해자에게 이름·전화번호·주소를 알려 주고 상대 차량 번호와 연락처를 기록한다.</li><li>보험사에 사고를 접수한다. KB손해보험은 <a href="tel:15440114">1544-0114</a>에서 1번을 선택한다.</li></ol></td>
+  <td class="watch" data-pages="357"><a class="callService" href="tel:119" aria-label="구급·화재 119 전화"><span>구급·화재</span><b>119</b></a><a class="callService" href="tel:112" aria-label="경찰 112 전화"><span>경찰</span><b>112</b></a></td>
+  <td class="star"><button class="save" aria-label="교통사고가 났을 때 즐겨찾기" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#bookmark"/></svg></button></td>
+</tr>
+<tr data-emergency="breakdown" data-category="emergency" data-keywords="차량고장 시동꺼짐 방전 배터리 펑크 타이어 터짐 견인 과열 매직카 긴급출동 고장출동 KB손해보험 보험증권">
+  <td class="what"><small>비상시 행동 요령</small><strong>주행 중 차가 고장 났을 때</strong></td>
+  <td class="how">비상등을 켜고, 이동할 수 있으면 차를 안전한 도로 가장자리에 세운다.</td>
+  <td class="why"><ol><li>타이어가 터지면 운전대를 단단히 잡고 급제동을 피한다. 속도가 줄면 브레이크를 부드럽게 밟아 세운다.</li><li>통행 차량을 살피고 안전한 곳으로 대피한다. 고속도로에서는 가드레일 밖으로 피한다. 차로에 멈춰 위험하면 112에 알린다.</li><li>연기나 불이 나면 차에서 멀리 떨어져 119에 신고한다. 하이브리드 차량임을 알리고 주황색 고전압 케이블은 만지지 않는다.</li><li>긴급출동을 요청할 때 위치와 고장 증상, 견인 필요 여부를 알린다. KB손해보험은 <a href="tel:15440114">1544-0114</a>에서 2번을 선택한다.</li></ol></td>
+  <td class="watch" data-pages="343,342,344,346,350,355,357"><a class="callService" href="tel:119" aria-label="구급·화재 119 전화"><span>구급·화재</span><b>119</b></a><a class="callService" href="tel:15440114" aria-label="KB 긴급출동 1544-0114 전화"><span>KB 긴급출동</span><b>1544-0114</b></a></td>
+  <td class="star"><button class="save" aria-label="주행 중 차가 고장 났을 때 즐겨찾기" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#bookmark"/></svg></button></td>
+</tr>
+<tr data-emergency="expressway" data-category="emergency" data-keywords="고속도로 사고 고장 갓길 대피 2차사고 긴급견인 한국도로공사 교통사고">
+  <td class="what"><small>비상시 행동 요령</small><strong>고속도로에서 사고나 고장으로 멈췄을 때</strong></td>
+  <td class="how">비상등을 켠다. 안전하게 이동할 수 있으면 갓길이나 비상주차대에 정차한다.</td>
+  <td class="why"><ol><li>뒤에서 오는 차를 살피고 통행 차량 반대쪽으로 내려 동승자와 함께 가드레일 밖 등 안전한 곳으로 대피한다.</li><li>부상·화재는 119, 사고나 차로 통행 위험은 112에 알린다. 도로명, 진행 방향, 가까운 표지판의 지점 번호를 전달한다.</li><li>한국도로공사 1588-2504에 안전 조치와 긴급 견인을 문의한다. 현장 확인이나 촬영을 위해 차도로 돌아가지 않는다.</li></ol></td>
+  <td class="watch"><a class="callService" href="tel:119" aria-label="구급·화재 119 전화"><span>구급·화재</span><b>119</b></a><a class="callService" href="tel:112" aria-label="경찰 112 전화"><span>경찰</span><b>112</b></a><a class="callService" href="tel:15882504" aria-label="한국도로공사 1588-2504 전화"><span>한국도로공사</span><b>1588-2504</b></a></td>
+  <td class="star"><button class="save" aria-label="고속도로에서 사고나 고장으로 멈췄을 때 즐겨찾기" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#bookmark"/></svg></button></td>
+</tr>
+</tbody>
 <tbody class="group operation" data-group="parking">
   <tr class="divider"><th scope="rowgroup" colspan="5">
-    <button type="button" aria-expanded="true"><span class="number">01</span><span class="areaName">차량 운용</span>주차 기술<span class="groupCount">1개</span><svg class="ico" aria-hidden="true"><use href="#down"/></svg></button>
+    <button type="button" aria-expanded="true"><span class="number">02</span><span class="areaName">차량 운용</span>주차 기술<span class="groupCount">1개</span><svg class="ico" aria-hidden="true"><use href="#down"/></svg></button>
   </th></tr>
 
 <tr data-operation="reverse-parking" data-category="parking" data-keywords="후진주차 후방주차 주차장 주차 방법 주차 요령 미러 기준점 2개 거울 오프라인 저장 영상">
@@ -1560,13 +1636,16 @@ body:has(dialog[open]){overflow:hidden}
     <p id="clipHelp" class="note" hidden></p>
     <section id="unfilled" hidden aria-labelledby="unfilledTitle">
       <h2 id="unfilledTitle">자료가 없는 운용 분류</h2>
-      <ul><li><span>02</span>주행 기술</li><li><span>03</span>연비·경제 운전</li><li><span>04</span>안전·방어 운전</li><li><span>05</span>비상 상황 대처</li><li><span>06</span>세차·외관 관리</li><li><span>07</span>정비·소모품 관리</li><li><span>08</span>계절별 차량 관리</li></ul>
+      <ul><li><span>03</span>주행 기술</li><li><span>04</span>연비·경제 운전</li><li><span>05</span>안전·방어 운전</li><li><span>06</span>세차·외관 관리</li><li><span>07</span>정비·소모품 관리</li><li><span>08</span>계절별 차량 관리</li></ul>
     </section>
     <p class="note">영상의 시연 차량과 실제 차량의 연식·옵션·소프트웨어가 다를 수 있습니다. 운전 중에는 화면을 조작하지 마세요. <a href="#refs">영상 및 기아 설명서 보기</a></p>
     </div>
   </section>
   <section id="references" hidden aria-labelledby="refTitle">
     <div class="headline"><div><h1 id="refTitle">참고자료</h1><p id="guideStatus" role="status">차량 서류와 기능별 설명서</p></div></div>
+    <div id="referenceCall" hidden><a class="hotline" href="tel:15440114" aria-label="KB손해보험 1544-0114 전화, 사고접수 1번, 긴급출동 2번">
+  <svg class="ico" aria-hidden="true"><use href="#phone"/></svg><span>KB손해보험<small>사고접수 1번 · 긴급출동 2번</small></span><strong>1544-0114</strong>
+</a></div>
     <section id="books" hidden aria-labelledby="bookTitle">
       <div class="sectionTitle"><h2 id="bookTitle">사용설명서</h2><span id="bookState"></span></div>
       <div class="resources">
@@ -1650,13 +1729,20 @@ body:has(dialog[open]){overflow:hidden}
 </dialog>
 <dialog id="viewer" aria-labelledby="fileTitle">
   <div class="toolbar"><h2 id="fileTitle"></h2><a id="download">저장</a><button id="done" aria-label="문서 닫기"><svg class="ico"><use href="#close"/></svg></button></div>
-  <div class="photo"><img alt=""></div>
+  <div id="policyCall" hidden><a class="hotline" href="tel:15440114" aria-label="KB손해보험 1544-0114 전화, 사고접수 1번, 긴급출동 2번">
+  <svg class="ico" aria-hidden="true"><use href="#phone"/></svg><span>KB손해보험<small>사고접수 1번 · 긴급출동 2번</small></span><strong>1544-0114</strong>
+</a></div>
+  <div class="photo">
+    <img alt="">
+    <a class="printedNumber" hidden href="tel:15440114" aria-label="보험증권 긴급출동 1544-0114 전화"></a>
+    <a class="printedNumber" hidden href="tel:15440114" aria-label="뉴매직카 긴급출동 1544-0114 전화"></a>
+  </div>
   <button id="zoom">원본 크기로 확대</button>
 </dialog>
 <div role="status" id="toast" hidden></div>
 
 <script>
-const guide = {"categories":{"주차":"주차·카메라","조명":"조명·시야","주행":"주행·제동","키":"스마트키·도어","시트":"시트·실내","공조":"냉난방·열선","기기":"연결·미디어","화면":"계기판·설정"},"operationNames":{"parking":"주차 기술","driving":"주행 기술","economy":"연비·경제 운전","safety":"안전·방어 운전","emergency":"비상 상황 대처","care":"세차·외관 관리","maintenance":"정비·소모품 관리","seasonal":"계절별 차량 관리"},"chapters":[{"start":"00:21","title":"스마트키와 원격 조작","id":0},{"start":"03:28","title":"트렁크 설정과 주유구","id":1},{"start":"05:02","title":"엔진 후드와 워셔액","id":2},{"start":"05:40","title":"2열 시트와 편의 장치","id":3},{"start":"07:24","title":"1열 도어와 전동 시트","id":4},{"start":"08:41","title":"핸들 조절과 운전석 왼쪽 버튼","id":5},{"start":"10:33","title":"운전석 도어와 미러","id":6},{"start":"12:36","title":"조명과 와이퍼 레버","id":7},{"start":"15:50","title":"패들시프트와 회생 제동","id":8},{"start":"17:16","title":"핸들 오른쪽 버튼과 미디어","id":9},{"start":"19:43","title":"핸들 왼쪽 버튼과 주행 보조","id":10},{"start":"22:57","title":"일반도로와 고속도로 주행 시연","id":11},{"start":"26:44","title":"드라이브 모드","id":12},{"start":"28:06","title":"센터 콘솔과 충전 단자","id":13},{"start":"31:33","title":"공조 패널과 유리 열선","id":14},{"start":"34:21","title":"인포테인먼트 화면 멈춤","id":15},{"start":"34:41","title":"HOME부터 SETUP까지","id":16},{"start":"46:50","title":"스마트폰 연결과 디지털 키","id":17},{"start":"48:32","title":"화면 구성과 계기판·HUD","id":18},{"start":"51:42","title":"천장 버튼","id":19}],"aliases":["원격 스마트 주차 보조 RSPA 출차 좁은","카메라 하차 후진 RSPA","스마트키 RSPA","EPB 파킹 사이드브레이크 주차브레이크","사이드미러 하향 후진 연동 주차선","정차 신호대기 오토 홀드 자동정차","세차장 주차 자동정차 해제","어라운드뷰 360도 SVM 주차선","삐삐 소리 센서 PDW","기어 노브 중립 후진 주차 SBW","자동세차 세차장 준비 세차모드","기계세차 세차모드 자동세차장","발렛 발레파킹 주차","저속 주차센서 자동 카메라","헤드램프 헤드라이트 조사각","백미러 아웃사이드미러 접기","라이트 헤드램프 헤드라이트 주간주행등","포그램프 라이트","하이빔 오토 상향등 HBA","방향 지시등 깜박이 차선 변경","후방 리어 후면 와이퍼","레인센서 비 자동 와이퍼 민감도","교환 교체 블레이드 세차 와이퍼 세우는법","앞유리 후면 워셔","앰비언트 엠비언트 라이트 감성조명","과속 단속 카메라 앰비언트 경고","깜빡이 미러 웰컴라이트","라이트 안꺼짐 헤드라이트 지연 소등","천장등 실내 조명 문열림 맵램프","ESC 차체 자세 제어 미끄럼 방지","시동 안 걸림 배터리 방전 비상 배터리리셋","전방 주시 졸음 주의 경고","패들시프트 전기 충전 엔진브레이크","패들시프트 감속 회생제동","오토 회생제동 자동 스마트 회생 시스템","원페달 i-PEDAL 완전 정차","4륜 AWD 스노우 머드 샌드","고속도로 HDA 정속 주행","SCC 증감 속도 설정","SCC 취소 해제 재시작 RES","차간 거리 SCC 안전거리","차선 유지 핸들 조향보조","차선이탈 차로 안전 차로유지","리미터 과속 경고 제한속도","국도 크루즈 LFA","크루즈 속도 조절","크루즈 복귀 RES 재설정","조향 SCC LFA 끄기","HDA NAV 고속도로 크루즈","차선 변경 깜빡이 HDA2","거리 조절 SCC 크루즈","핸들 잡기 HDA 경고음","주행모드 드라이브모드","아기 아이 승차감 핸들 무게","경사로 내리막 저속주행장치","학습 개인화 SCC","SCC 민감도 가속도 세팅","HDA2 차선 변경","충돌방지 경고 눈길","졸음 경보 주의 산만","팝업 주행모드","타력 주행 연비 에코 하이브리드","회생제동 내비게이션 하이브리드","그린존 전기차 친환경 EV모드","원격시동 차키 리모컨","정지 종료","원격 윈도우 유리창","창문 설정 윈도 리모컨","후면 전동 트렁크","장애물 반전 트렁크","테일게이트 외부 버튼 손잡이","열림 높이 저장 낮은 천장 전동","초기화 복원 트렁크","스마트키 자동 열림 트렁크 핸즈프리","기름 주유소 연료캡 충전구","본넷 엔진룸 엔진 후드","보닛 본넷 워셔액 보충","동승석 문 안열림 손잡이","파워 테일게이트 실내","창문 세우기 유리창","어린이 아이 창문 안열림 뒷유리","주차 문 잠김 자동잠금해제","트렁크 빠르게 보통 설정","자동트렁크 센서 비활성화","디지털키 휴대폰 차키 아이폰","애플워치 디지털키 시계","디지털키 운전 자세 메모리","트렁크 차박 평탄화","시거잭 파워아웃렛 캠핑","리클라이닝 뒷자리 접기 차박","엉뜨 뒷자리 온열","워크인 동승석 2열","C타입 후크 포켓 가방","헤드레스트 목받침","조수석 시트 높이 수동","럼버 서포트 요추 운전 자세 높이","운전대 틸트 텔레스코픽","메모리시트 좌석 기억 운전자 변경","수납 콘솔","이지억세스 시트 밀림 자동 후퇴","좌석 이동 팝업","에어컨 뒷좌석 뒷자리 히터","운전석 조수석 엉뜨 쿨링","스티어링 휠 운전대 열선","에어컨 자동 복귀 전환 공조기","오토 에어컨 히터","싱크 동기화 듀얼 온도","성에 습기 김서림 제습 디프로스트 앞창문","후면 비 눈 백미러 김서림","워셔액 냄새 외기 공기 차단","드라이버 온리 운전석 개별공조 에어컨","송풍 바람세기","외기 냄새 자동 창문 닫힘","김서림 오토 디포그 성에","애프터블로우 애프터블로 송풍 곰팡이 냄새","열선 자동 통풍시트 운전대","모드 안드로이드 오토 카플레이","명령 길찾기 말로 조작","뮤트 소리 안남","트랙 선곡 주파수","즐겨찾기 별 버튼 사용자 설정","핸즈프리 블루투스 통화","지문인식 시동 페이","스마트폰 충전기 핸드폰","안드로이드오토 카플레이 케이블 C타입","볼륨 튠 노브 교체","라디오 노래 OTT 엔터테인먼트","즐겨찾기 단축키","카플레이 유튜브 웨이브","블랙박스 빌트인캠 주차 녹화","블랙박스 소리 녹음 SD카드","통행료 고속도로 톨게이트","블랙박스 빌트인캠","아이폰 블루투스 페어링 무선 폰 프로젝션","Kia Connect 앱 QR 기아커넥트","ETCS 카드 넣는 곳 톨게이트","통행료 결제 내역 후불카드","긴급 호출 사고 고객센터 볼륨","TPMS 연비 트립 계기판 클러스터","트립 연비 리셋 주행거리","재부팅 먹통 내비 네비 멈춤 초기화 구멍","홈 야간 소리 퀵메뉴","내비 네비 줌 지도 축적","길찾기 지도 네비 내비","자가진단 이상 경고","계기판 테마 클러스터 디자인","배경화면 사진 이미지","분할화면 네비 위젯","AR 내비 네비게이션 증강 현실","헤드업디스플레이 앞유리 속도","헤드업 디스플레이 각도 자동 저장","계기판 알피엠 타코미터","사이드미러 카메라 BVM 깜박이 후측방"],"files":[]};
+const guide = {"categories":{"주차":"주차·카메라","조명":"조명·시야","주행":"주행·제동","키":"스마트키·도어","시트":"시트·실내","공조":"냉난방·열선","기기":"연결·미디어","화면":"계기판·설정"},"operationNames":{"emergency":"사고·고장 대처","parking":"주차 기술","driving":"주행 기술","economy":"연비·경제 운전","safety":"안전·방어 운전","care":"세차·외관 관리","maintenance":"정비·소모품 관리","seasonal":"계절별 차량 관리"},"chapters":[{"start":"00:21","title":"스마트키와 원격 조작","id":0},{"start":"03:28","title":"트렁크 설정과 주유구","id":1},{"start":"05:02","title":"엔진 후드와 워셔액","id":2},{"start":"05:40","title":"2열 시트와 편의 장치","id":3},{"start":"07:24","title":"1열 도어와 전동 시트","id":4},{"start":"08:41","title":"핸들 조절과 운전석 왼쪽 버튼","id":5},{"start":"10:33","title":"운전석 도어와 미러","id":6},{"start":"12:36","title":"조명과 와이퍼 레버","id":7},{"start":"15:50","title":"패들시프트와 회생 제동","id":8},{"start":"17:16","title":"핸들 오른쪽 버튼과 미디어","id":9},{"start":"19:43","title":"핸들 왼쪽 버튼과 주행 보조","id":10},{"start":"22:57","title":"일반도로와 고속도로 주행 시연","id":11},{"start":"26:44","title":"드라이브 모드","id":12},{"start":"28:06","title":"센터 콘솔과 충전 단자","id":13},{"start":"31:33","title":"공조 패널과 유리 열선","id":14},{"start":"34:21","title":"인포테인먼트 화면 멈춤","id":15},{"start":"34:41","title":"HOME부터 SETUP까지","id":16},{"start":"46:50","title":"스마트폰 연결과 디지털 키","id":17},{"start":"48:32","title":"화면 구성과 계기판·HUD","id":18},{"start":"51:42","title":"천장 버튼","id":19}],"aliases":["원격 스마트 주차 보조 RSPA 출차 좁은","카메라 하차 후진 RSPA","스마트키 RSPA","EPB 파킹 사이드브레이크 주차브레이크","사이드미러 하향 후진 연동 주차선","정차 신호대기 오토 홀드 자동정차","세차장 주차 자동정차 해제","어라운드뷰 360도 SVM 주차선","삐삐 소리 센서 PDW","기어 노브 중립 후진 주차 SBW","자동세차 세차장 준비 세차모드","기계세차 세차모드 자동세차장","발렛 발레파킹 주차","저속 주차센서 자동 카메라","헤드램프 헤드라이트 조사각","백미러 아웃사이드미러 접기","라이트 헤드램프 헤드라이트 주간주행등","포그램프 라이트","하이빔 오토 상향등 HBA","방향 지시등 깜박이 차선 변경","후방 리어 후면 와이퍼","레인센서 비 자동 와이퍼 민감도","교환 교체 블레이드 세차 와이퍼 세우는법","앞유리 후면 워셔","앰비언트 엠비언트 라이트 감성조명","과속 단속 카메라 앰비언트 경고","깜빡이 미러 웰컴라이트","라이트 안꺼짐 헤드라이트 지연 소등","천장등 실내 조명 문열림 맵램프","ESC 차체 자세 제어 미끄럼 방지","시동 안 걸림 배터리 방전 비상 배터리리셋","전방 주시 졸음 주의 경고","패들시프트 전기 충전 엔진브레이크","패들시프트 감속 회생제동","오토 회생제동 자동 스마트 회생 시스템","원페달 i-PEDAL 완전 정차","4륜 AWD 스노우 머드 샌드","고속도로 HDA 정속 주행","SCC 증감 속도 설정","SCC 취소 해제 재시작 RES","차간 거리 SCC 안전거리","차선 유지 핸들 조향보조","차선이탈 차로 안전 차로유지","리미터 과속 경고 제한속도","국도 크루즈 LFA","크루즈 속도 조절","크루즈 복귀 RES 재설정","조향 SCC LFA 끄기","HDA NAV 고속도로 크루즈","차선 변경 깜빡이 HDA2","거리 조절 SCC 크루즈","핸들 잡기 HDA 경고음","주행모드 드라이브모드","아기 아이 승차감 핸들 무게","경사로 내리막 저속주행장치","학습 개인화 SCC","SCC 민감도 가속도 세팅","HDA2 차선 변경","충돌방지 경고 눈길","졸음 경보 주의 산만","팝업 주행모드","타력 주행 연비 에코 하이브리드","회생제동 내비게이션 하이브리드","그린존 전기차 친환경 EV모드","원격시동 차키 리모컨","정지 종료","원격 윈도우 유리창","창문 설정 윈도 리모컨","후면 전동 트렁크","장애물 반전 트렁크","테일게이트 외부 버튼 손잡이","열림 높이 저장 낮은 천장 전동","초기화 복원 트렁크","스마트키 자동 열림 트렁크 핸즈프리","기름 주유소 연료캡 충전구","본넷 엔진룸 엔진 후드","보닛 본넷 워셔액 보충","동승석 문 안열림 손잡이","파워 테일게이트 실내","창문 세우기 유리창","어린이 아이 창문 안열림 뒷유리","주차 문 잠김 자동잠금해제","트렁크 빠르게 보통 설정","자동트렁크 센서 비활성화","디지털키 휴대폰 차키 아이폰","애플워치 디지털키 시계","디지털키 운전 자세 메모리","트렁크 차박 평탄화","시거잭 파워아웃렛 캠핑","리클라이닝 뒷자리 접기 차박","엉뜨 뒷자리 온열","워크인 동승석 2열","C타입 후크 포켓 가방","헤드레스트 목받침","조수석 시트 높이 수동","럼버 서포트 요추 운전 자세 높이","운전대 틸트 텔레스코픽","메모리시트 좌석 기억 운전자 변경","수납 콘솔","이지억세스 시트 밀림 자동 후퇴","좌석 이동 팝업","에어컨 뒷좌석 뒷자리 히터","운전석 조수석 엉뜨 쿨링","스티어링 휠 운전대 열선","에어컨 자동 복귀 전환 공조기","오토 에어컨 히터","싱크 동기화 듀얼 온도","성에 습기 김서림 제습 디프로스트 앞창문","후면 비 눈 백미러 김서림","워셔액 냄새 외기 공기 차단","드라이버 온리 운전석 개별공조 에어컨","송풍 바람세기","외기 냄새 자동 창문 닫힘","김서림 오토 디포그 성에","애프터블로우 애프터블로 송풍 곰팡이 냄새","열선 자동 통풍시트 운전대","모드 안드로이드 오토 카플레이","명령 길찾기 말로 조작","뮤트 소리 안남","트랙 선곡 주파수","즐겨찾기 별 버튼 사용자 설정","핸즈프리 블루투스 통화","지문인식 시동 페이","스마트폰 충전기 핸드폰","안드로이드오토 카플레이 케이블 C타입","볼륨 튠 노브 교체","라디오 노래 OTT 엔터테인먼트","즐겨찾기 단축키","카플레이 유튜브 웨이브","블랙박스 빌트인캠 주차 녹화","블랙박스 소리 녹음 SD카드","통행료 고속도로 톨게이트","블랙박스 빌트인캠","아이폰 블루투스 페어링 무선 폰 프로젝션","Kia Connect 앱 QR 기아커넥트","ETCS 카드 넣는 곳 톨게이트","통행료 결제 내역 후불카드","긴급 호출 사고 고객센터 볼륨","TPMS 연비 트립 계기판 클러스터","트립 연비 리셋 주행거리","재부팅 먹통 내비 네비 멈춤 초기화 구멍","홈 야간 소리 퀵메뉴","내비 네비 줌 지도 축적","길찾기 지도 네비 내비","자가진단 이상 경고","계기판 테마 클러스터 디자인","배경화면 사진 이미지","분할화면 네비 위젯","AR 내비 네비게이션 증강 현실","헤드업디스플레이 앞유리 속도","헤드업 디스플레이 각도 자동 저장","계기판 알피엠 타코미터","사이드미러 카메라 BVM 깜박이 후측방"],"files":[]};
 'use strict';
 const $ = id => document.getElementById(id);
 const q = $('query'), cat = $('category'), ch = $('chapter');
@@ -1668,7 +1754,7 @@ try { saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); } c
 let tab = '', noticeTimer;
 const groups = Array.from($('catalogTable').tBodies, el=>({
   el, button:el.querySelector('.divider button'), count:el.querySelector('.groupCount'),
-  rows:[...el.querySelectorAll('tr[data-time],tr[data-operation]')]
+  rows:[...el.querySelectorAll('tr[data-time],tr[data-operation],tr[data-emergency]')]
 }));
 const controls = $('catalog').querySelector('.controls');
 function setExpanded(group, expanded) {
@@ -1706,16 +1792,16 @@ for(const group of groups) {
   };
 }
 const entries = groups.flatMap(group=>group.rows).map((el,i)=>{
-  const { time, operation, category, chapter, keywords } = el.dataset;
-  const area = operation ? 'operations' : 'guide';
-  const id = operation ? (el.querySelector('.bundledClip') ? 'file:' : 'shorts:')+operation : time;
-  const words = [el.textContent, operation ? keywords : guide.aliases[i],
-    operation ? guide.operationNames[category] : guide.categories[category],
-    operation ? '차량 운용' : '차량 기능'];
+  const { time, operation, emergency, category, chapter, keywords } = el.dataset;
+  const area = time ? 'guide' : 'operations';
+  const id = time ?? (emergency ? 'emergency:'+emergency : (el.querySelector('.bundledClip') ? 'file:' : 'shorts:')+operation);
+  const words = [el.textContent, time ? guide.aliases[i] : keywords,
+    time ? guide.categories[category] : guide.operationNames[category],
+    time ? '차량 기능' : '차량 운용'];
   return {el,id,area,category,chapter,text:normalize(words.join(' ')),button:el.querySelector('.save')};
 });
 const featureCount = entries.filter(row=>row.area==='guide').length;
-const clipCount = entries.length - featureCount;
+const operationCount = entries.length - featureCount;
 // Old bookmarks can refer to entries removed from this edition.
 saved = new Set(entries.filter(row=>saved.has(row.id)).map(row=>row.id));
 const categoryLists = { guide:guide.categories, operations:guide.operationNames };
@@ -1749,7 +1835,7 @@ function searchTokens(){
 function update(tokens=searchTokens()){
   const mixed=tab==='saved'||tokens.length>0;
   const operations=tab==='operations';
-  let count = 0, visibleClips = 0, visibleBundled = 0;
+  let count = 0, visibleClips = 0, visibleBundled = 0, visibleEmergency = 0;
   for (const row of entries) {
     const marked=saved.has(row.id);
     row.button.setAttribute('aria-pressed',String(marked));
@@ -1757,7 +1843,8 @@ function update(tokens=searchTokens()){
       && (!ch.value || row.chapter===ch.value) && tokens.every(t=>row.text.includes(t));
     row.el.hidden=!visible;
     if(visible) count++;
-    if(visible && row.area==='operations') {
+    if(visible && row.el.dataset.emergency) visibleEmergency++;
+    if(visible && row.el.dataset.operation) {
       visibleClips++;
       if (row.el.querySelector('.bundledClip')) visibleBundled++;
     }
@@ -1771,7 +1858,10 @@ function update(tokens=searchTokens()){
   updateToggle();
   const filtered=!!(tokens.length||cat.value||ch.value);
   $('catalogTable').classList.toggle('mixed',mixed);
-  $('sourceColumn').textContent=visibleClips ? (visibleClips===count?'주제 · 채널':'위치 · 주제') : '버튼 위치 · 메뉴';
+  $('operationCall').hidden=!visibleEmergency;
+  $('sourceColumn').textContent=visibleEmergency ? (visibleEmergency===count?'먼저 할 일':'위치 · 주제') :
+    visibleClips ? (visibleClips===count?'주제 · 채널':'위치 · 주제') : '버튼 위치 · 메뉴';
+  $('actionColumn').textContent=visibleEmergency ? (visibleEmergency===count?'전화 · 설명서':'바로가기') : '영상 · 설명서';
   $('chapterFilter').hidden=operations;
   $('filters').hidden = operations && !mixed && cat.options.length===2;
   $('unfilled').hidden = !operations || filtered || !$('unfilled').querySelector('li');
@@ -1781,7 +1871,7 @@ function update(tokens=searchTokens()){
     visibleClips>visibleBundled ? 'YouTube는 인터넷이 필요합니다. ‘파일 추가’로 선택한 영상은 이 기기에만 저장됩니다.' : ''
   ].filter(Boolean).join(' ');
   $('toggleGroups').hidden = filtered || tab==='saved';
-  $('hint').hidden = !$('toggleGroups').hidden || visibleClips>0;
+  $('hint').hidden = !$('toggleGroups').hidden || visibleClips>0 || visibleEmergency>0;
   $('reset').hidden=!filtered;
   $('erase').hidden=!q.value;
   $('quick').hidden=tab!=='guide';
@@ -1867,6 +1957,32 @@ $('topButton').onclick=()=>window.scrollTo(0,0);
 
 // Only create local blob URLs for documents the user opens.
 const viewer=$('viewer'), photo=viewer.querySelector('.photo'), img=photo.querySelector('img');
+// The two printed phone numbers belong to the reviewed KB policy image only.
+// A replacement policy needs its own number and coordinates checked.
+const isKBPolicy = file => file.title==='보험증권' && file.type==='JPG' && file.bytes===2008196;
+const printedNumbers = photo.querySelectorAll('.printedNumber');
+function alignPolicyNumbers() {
+  const enabled = viewer.open && !$('policyCall').hidden && img.complete &&
+    img.naturalWidth===1785 && img.naturalHeight===2523;
+  for (const link of printedNumbers) link.hidden=!enabled;
+  if (!enabled) return;
+  // The image is centered with object-fit:contain until the user zooms in.
+  const w=img.clientWidth, h=img.clientHeight;
+  const scale=Math.min(w/img.naturalWidth, h/img.naturalHeight);
+  const x0=(w-img.naturalWidth*scale)/2, y0=(h-img.naturalHeight*scale)/2;
+  const boxes=[[277,2040,383,166],[1301,1611,96,30]];
+  printedNumbers.forEach((link,i)=>{
+    const [x,y,width,height]=boxes[i];
+    const hitHeight=Math.max(i===0?44:18,height*scale);
+    link.style.left=(x0+x*scale)+'px';
+    link.style.top=(y0+(y+height/2)*scale-hitHeight/2)+'px';
+    link.style.width=(width*scale)+'px';
+    link.style.height=hitHeight+'px';
+  });
+}
+img.addEventListener('load',alignPolicyNumbers);
+if ('ResizeObserver' in window) new ResizeObserver(alignPolicyNumbers).observe(img);
+else window.addEventListener('resize',alignPolicyNumbers);
 const urls=new Map();
 let files=guide.files;
 function getURL(i) {
@@ -1882,6 +1998,7 @@ function getURL(i) {
 }
 function drawFiles(){
   $('fileList').replaceChildren();
+  $('referenceCall').hidden=!files.some(isKBPolicy);
   $('personal').hidden=false;
   $('fileCount').textContent=files.length;
   files.forEach((file,i)=>{
@@ -1909,19 +2026,28 @@ function drawFiles(){
       e.preventDefault();
       $('fileTitle').textContent=file.title;
       $('download').href=url;$('download').download=file.name;
+      $('policyCall').hidden=!isKBPolicy(file);
       img.src=url;img.alt=file.title;
       photo.classList.remove('zoom');$('zoom').textContent='원본 크기로 확대';
       viewer.showModal();
+      photo.scrollTo(0,0);
+      alignPolicyNumbers();
     };
     $('fileList').append(wrap);
   });
 }
 if(files.length) drawFiles();
 $('done').onclick=()=>viewer.close();
-viewer.addEventListener('close',()=>{img.removeAttribute('src');img.alt='';$('download').removeAttribute('href');});
+viewer.addEventListener('close',()=>{
+  if (viewer.open) return;
+  $('policyCall').hidden=true;
+  alignPolicyNumbers();
+  img.removeAttribute('src');img.alt='';$('download').removeAttribute('href');
+});
 $('zoom').onclick=img.onclick=()=>{
   const zoomed=photo.classList.toggle('zoom');
   photo.scrollTo(0,0);$('zoom').textContent=zoomed?'화면에 맞추기':'원본 크기로 확대';
+  alignPolicyNumbers();
 };
 
 // The installation URL and public shell never include the document key.
@@ -1964,7 +2090,7 @@ async function prepareShell() {
     ]);
     if (ready.scope !== new URL('./',location.href).href) throw Error();
     shellReady = true;
-    shellStatus('차량 기능 '+featureCount+'개 · 차량 운용 '+clipCount+'개 · 목록 오프라인 사용 가능');
+    shellStatus('차량 기능 '+featureCount+'개 · 차량 운용 '+operationCount+'개 · 목록 오프라인 사용 가능');
     updateInstall();
   } catch {
     shellStatus('가이드 저장을 확인하지 못했습니다. 연결 후 다시 열어 주세요.');
@@ -2055,6 +2181,7 @@ function clearFiles() {
   urls.clear();
   files = [];
   $('fileList').replaceChildren();
+  $('referenceCall').hidden = true;
   $('fileCount').textContent = '';
 }
 let currentRecord, localCopy = false, activeCode = '', pastedCode = '', loadNumber = 0;
@@ -2283,8 +2410,8 @@ $('removeDocs').onclick = async () => {
     clip.info.textContent = message || (clip.record ? '오프라인 저장됨' : '');
     clip.info.hidden = !clip.info.textContent;
   }
-  for (const {el,id,area,category} of entries) {
-    if (area!=='operations') continue;
+  for (const {el,id,category} of entries) {
+    if (!el.dataset.operation) continue;
     const clip = {slot:'video:'+id, category, title:el.querySelector('strong').textContent,
       scenes:el.querySelectorAll('.scene'),
       bundled:el.querySelector('.bundledClip'),button:el.querySelector('button.localClip'),info:el.querySelector('.clipInfo')};

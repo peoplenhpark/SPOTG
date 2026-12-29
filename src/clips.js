@@ -95,8 +95,8 @@
     clip.info.textContent = message || (clip.record ? '오프라인 저장됨' : '');
     clip.info.hidden = !clip.info.textContent;
   }
-  for (const {el,id,area,category} of entries) {
-    if (area!=='operations') continue;
+  for (const {el,id,category} of entries) {
+    if (!el.dataset.operation) continue;
     const clip = {slot:'video:'+id, category, title:el.querySelector('strong').textContent,
       scenes:el.querySelectorAll('.scene'),
       bundled:el.querySelector('.bundledClip'),button:el.querySelector('button.localClip'),info:el.querySelector('.clipInfo')};
